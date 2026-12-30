@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stillwasser</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stillwasser">
+<meta name="robots" content="noindex">
+<meta name="description" content="Ein ruhiges Schiebepuzzle. Ohne Werbung, ohne Zeitlimit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%235f9c96'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%23fff3d6'/%3E%3C/svg%3E">
+<style>
+:root{--page:#eef0e4;--ink:#26403d;--soft:#5b716c;--water:#a9cfc8;--ripple:#bcdcd5;--shore:#d9cda6;--rock:#8b9187;--card:#fbfaf2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#18211f;--ink:#e9eee2;--soft:#a3b5ae;--water:#34574f;--ripple:#3d635a;--shore:#6d6649;--rock:#1f2b28;--card:#22302d;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+ padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));height:100dvh;gap:8px}
+header,footer{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:1.5rem} h2{font-size:1.6rem}
+#info{min-height:3em;margin:0;max-width:520px;width:100%;color:var(--soft);text-wrap:balance;text-align:center}
+#board{flex:1;min-height:0;width:100%;max-width:640px;touch-action:none;user-select:none;-webkit-user-select:none}
+button,label{touch-action:manipulation}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);color:var(--page)}
+:focus-visible{outline:3px solid #d9822b;outline-offset:2px}
+.raft{cursor:grab;outline:none}.raft.locked{cursor:not-allowed}
+.raft:focus-visible .hull{stroke:var(--ink)}
+.raft.glide{transition:transform .09s linear}
+.raft.leave{transition:transform .45s ease-in,opacity .45s ease-in;opacity:0;pointer-events:none}
+text{font:600 .36px "Segoe UI",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:24px;width:min(440px,92vw);max-height:85dvh}
+dialog::backdrop{background:#0f1d1a99}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:16px 0}
+#grid button{padding:0}
+#grid .done{background:var(--water)}
+#grid [aria-current]{border:2px solid var(--ink)}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;overflow:hidden;background:var(--card);margin:0;padding:0}
+.tiers label{position:relative;display:grid;place-items:center;min-height:44px;cursor:pointer}
+.tiers input{position:absolute;opacity:0}
+.tiers label:has(:checked){background:var(--water);font-weight:600}
+.tiers label:has(:focus-visible){outline:3px solid #d9822b;outline-offset:-3px}
+.jokers{width:100%;max-width:520px;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+#points{font-variant-numeric:tabular-nums;font-weight:600;padding-right:8px}
+.jokers button{padding:0 8px}
+button[aria-pressed=true]{background:#fff3d6;color:#26403d;border-color:#d9822b}
+button:disabled{opacity:.5;cursor:default}
+svg.aim .raft{cursor:crosshair}
+.raft.sink{transition:transform .5s ease-in,opacity .5s;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
+#paints{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#paints button{color:#fff;text-shadow:0 1px 2px #0009}
+.row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+@media (orientation:landscape) and (min-width:640px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34vw);grid-template-rows:auto auto 1fr auto auto;column-gap:24px;row-gap:14px;
+  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+ body>*{grid-column:2;min-width:0}
+ #board{grid-column:1;grid-row:1/-1;width:100%;height:100%;max-width:none}
+ #info{align-self:center;font-size:1.2em}
+ .jokers{grid-template-columns:1fr 1fr}
+ #points{grid-column:1/-1}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){body{font-size:19px} button,.tiers label{min-height:58px}}
+@media (prefers-reduced-motion:reduce){.raft.glide,.raft.leave{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<header><h1>Stillwasser</h1><button id="pick"></button></header>
+<fieldset class="tiers" id="tiers" aria-label="Schwierigkeit">
+<label><input type="radio" name="tier" value="0">Leicht</label><label><input type="radio" name="tier" value="1">Mittel</label><label><input type="radio" name="tier" value="2">Schwer</label><label><input type="radio" name="tier" value="3">Ultra</label>
+</fieldset>
+<p id="info" role="status"></p>
+<svg id="board" role="group" aria-label="Teich"></svg>
+<div class="jokers"><span id="points"></span><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
+<footer><button id="reset">Neu anfangen</button><button id="hint">Zug zeigen</button><button class="main" id="skip">Weiter</button></footer>
+
+<dialog id="list" aria-labelledby="lt"><h2 id="lt">Teiche</h2><div id="grid"></div><form method="dialog"><button>Schließen</button></form></dialog>
+<dialog id="colors" aria-labelledby="ct"><h2 id="ct">Neue Farbe</h2><div id="paints"></div><form method="dialog"><button>Abbrechen</button></form></dialog>
+<dialog id="won" aria-labelledby="wt"><h2 id="wt">Der Teich ist still.</h2><p id="wonText"></p>
+ <div class="row"><button class="main" id="next">Nächster Teich</button><button id="again">Nochmal</button></div></dialog>
+
+<script src="logic.js"></script>
+<script src="levels.js"></script>
+<script>
+const $ = id => document.getElementById(id), svg = $('board');
+// Jede Farbe hat eine eigene Blütenblattzahl, damit das Spiel auch ohne Farbsehen funktioniert.
+const COLORS = [
+  { n: 'Mohn', f: '#c8553d', k: 3 }, { n: 'Raps', f: '#dfae36', k: 4 }, { n: 'Iris', f: '#49659e', k: 5 },
+  { n: 'Malve', f: '#b0708f', k: 6 }, { n: 'Farn', f: '#55803f', k: 8 }, { n: 'Kastanie', f: '#6e4a35', k: 2 }];
+const SIDES = ['oben', 'rechts', 'unten', 'links'];
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('stillwasser')) || {}; } catch {}
+const done = new Set(saved.done || []);
+// at = zuletzt gespielter Teich je Stufe
+let tier = LEVELS[saved.tier] ? saved.tier : 0;
+const at = LEVELS.map((t, i) => t[saved.at?.[i]] ? saved.at[i] : 0);
+const id = n => tier + '-' + n;
+const save = () => { try { localStorage.setItem('stillwasser', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
+
+// Punkte: volle Belohnung je Stufe beim ersten Lösen, danach ein kleiner Trostpreis
+const REWARD = [10, 20, 35, 60], REPEAT = 5;
+const JOKER = { sink: { n: 'Strudel', cost: 40 }, paint: { n: 'Farbtopf', cost: 25 } };
+let points = Number.isFinite(saved.points) ? saved.points : 50, armed = null;
+
+let L, pos, moves, els, run = 0, busy = false, drag = null;
+
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.append(e);
+  return e;
+};
+function blossom(parent, c, x, y, r) {
+  const g = el('g', { transform: `translate(${x} ${y})`, 'pointer-events': 'none' }, parent), k = COLORS[c].k;
+  for (let i = 0; i < k; i++)
+    el('ellipse', { cy: -r * .58, rx: r * (k > 5 ? .2 : .29), ry: r * .42, fill: '#fff3d6', transform: `rotate(${i * 360 / k})` }, g);
+  el('circle', { r: r * .2, fill: '#fff3d6' }, g);
+}
+// Umriss eines Floßes: Zellen + Brücken zwischen Nachbarn; die runde Kontur glättet die Ecken
+function hull(s) {
+  const has = (x, y) => s.some(c => c[0] === x && c[1] === y), a = .17;
+  return s.map(([x, y]) => {
+    const r = has(x + 1, y), d = has(x, y + 1), box = (X, Y, w, h) => `M${X} ${Y}h${w}v${h}h${-w}z`;
+    return box(x + a, y + a, 1 - 2 * a + (r ? 2 * a : 0), 1 - 2 * a) + (d ? box(x + a, y + a, 1 - 2 * a, 1) : '')
+      + (r && d && has(x + 1, y + 1) ? box(x + a, y + a, 1, 1) : '');
+  }).join('');
+}
+
+function load(n) {
+  run++; busy = false; drag = null; at[tier] = n; save();
+  const all = LEVELS[tier];
+  arm(null);
+  L = structuredClone(all[n]); pos = L.blocks.map(b => b.p); moves = 0;
+  $('pick').textContent = `Teich ${n + 1} von ${all.length}`;
+  const first = f => all.findIndex(f) === n;
+  $('info').textContent =
+    n === 0 && !tier ? 'Schiebe jedes Floß in die Bucht mit derselben Blüte und zieh es hinaus.' :
+    first(l => l.walls.length) ? 'Felsen liegen fest im Wasser. Schiebe darum herum.' :
+    first(l => l.gates.some(g => g.lock)) ? 'Eine Bucht mit Zahl öffnet sich, sobald so viele Flöße fort sind.' :
+    first(l => l.blocks.some(b => b.lock)) ? 'Ein Floß mit Zahl liegt vor Anker, bis so viele Flöße fort sind.' : '';
+  draw();
+}
+
+function draw() {
+  svg.replaceChildren();
+  svg.setAttribute('viewBox', `-.8 -.8 ${L.w + 1.6} ${L.h + 1.6}`);
+  el('rect', { x: -.6, y: -.6, width: L.w + 1.2, height: L.h + 1.2, rx: .7, fill: 'var(--shore)' }, svg);
+  el('rect', { width: L.w, height: L.h, rx: .12, fill: 'var(--water)' }, svg);
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++)
+    el('circle', { cx: x + .5, cy: y + .5, r: .07, fill: 'var(--ripple)' }, svg);
+  for (const c of L.walls)
+    el('path', { d: 'M.12 .6Q.1 .2 .45 .12Q.85 .1 .9 .5Q.92 .88 .5 .9Q.15 .9 .12 .6z', fill: 'var(--rock)', transform: `translate(${c % L.w} ${c / L.w | 0})` }, svg);
+  L.gates.forEach(g => {
+    const v = g.side % 2, off = g.side === 1 ? L.w : g.side === 2 ? L.h : -.6;
+    const x = v ? off : g.at, y = v ? g.at : off, w = v ? .6 : g.len, h = v ? g.len : .6;
+    g.el = el('g', {}, svg);
+    el('rect', { x: x + (v ? 0 : .05), y: y + (v ? .05 : 0), width: w - (v ? 0 : .1), height: h - (v ? .1 : 0), rx: .1, fill: COLORS[g.c].f }, g.el);
+    g.mid = [x + w / 2, y + h / 2];
+  });
+  els = L.blocks.map((b, i) => {
+    const g = el('g', { class: 'raft', tabindex: 0, role: 'button' }, svg), f = COLORS[b.c].f;
+    el('path', { class: 'hull', d: hull(b.s), fill: f, stroke: f, 'stroke-width': .24, 'stroke-linejoin': 'round' }, g);
+    el('path', { d: hull(b.s), fill: f, stroke: f, 'stroke-width': .14, 'stroke-linejoin': 'round' }, g);
+    el('g', { class: 'mark' }, g);
+    g.addEventListener('pointerdown', e => grab(e, i));
+    g.addEventListener('keydown', e => key(e, i));
+    return g;
+  });
+  refresh();
+}
+
+function refresh() {
+  const gone = goneCount(pos);
+  for (const g of L.gates) {
+    while (g.el.children.length > 1) g.el.lastChild.remove();
+    const left = (g.lock || 0) - gone, [x, y] = g.mid, v = g.side % 2;
+    g.el.firstChild.setAttribute('opacity', left > 0 ? .45 : 1);
+    if (left > 0) {
+      blossom(g.el, g.c, x - (v ? 0 : .3), y - (v ? .3 : 0), .27);
+      el('text', { x: x + (v ? 0 : .3), y: y + (v ? .3 : 0), fill: 'var(--ink)' }, g.el).textContent = left;
+    } else blossom(g.el, g.c, x, y, .28);
+  }
+  L.blocks.forEach((b, i) => {
+    if (pos[i] < 0) return;
+    place(i);
+    const left = (b.lock || 0) - gone, m = els[i].querySelector('.mark'), [x, y] = b.s[b.s.length >> 1];
+    m.replaceChildren();
+    if (left > 0) {
+      el('circle', { cx: x + .5, cy: y + .5, r: .3, fill: '#fff3d6', stroke: '#26403d', 'stroke-width': .05, 'stroke-dasharray': '.12 .07' }, m);
+      el('text', { x: x + .5, y: y + .5, fill: '#26403d' }, m).textContent = left;
+    } else blossom(m, b.c, x + .5, y + .5, .36);
+    els[i].classList.toggle('locked', left > 0);
+    els[i].setAttribute('aria-label', `${COLORS[b.c].n}-Floß, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, vor Anker, noch ${left}` : ''));
+  });
+}
+const place = (i, fx = 0, fy = 0) => els[i].style.transform = `translate(${pos[i] % L.w + fx}px,${(pos[i] / L.w | 0) + fy}px)`;
+
+function step(i, d) {
+  const x = pos[i] % L.w + DIRS[d][0], y = (pos[i] / L.w | 0) + DIRS[d][1];
+  if (!movable(L, pos, i) || !fits(L, occupied(L, pos, i), L.blocks[i], x, y)) return false;
+  pos[i] = y * L.w + x;
+  return true;
+}
+
+function leave(i, side) {
+  const p = pos[i], d = DIRS[side], e = els[i];
+  e.classList.add('leave');
+  e.style.transform = `translate(${p % L.w + d[0] * 2.5}px,${(p / L.w | 0) + d[1] * 2.5}px)`;
+  e.removeAttribute('tabindex');
+  setTimeout(() => e.remove(), 500);
+  moves++;
+  away(i);
+}
+
+function away(i) {
+  pos[i] = -1;
+  refresh();
+  if (pos.some(q => q >= 0)) return;
+  const gain = done.has(id(at[tier])) ? REPEAT : REWARD[tier];
+  done.add(id(at[tier])); points += gain; save(); arm(null);
+  $('wonText').textContent = `Geschafft in ${moves} Zügen. Du bekommst ${gain} Punkte und hast jetzt ${points}.`;
+  const r = run;
+  setTimeout(() => { if (r === run) $('won').showModal(); }, 600);
+}
+
+// ---- Joker ----
+function arm(k) {
+  armed = k;
+  $('points').textContent = points + ' Punkte';
+  svg.classList.toggle('aim', !!k);
+  for (const j in JOKER) {
+    $(j).textContent = `${JOKER[j].n} (${JOKER[j].cost})`;
+    $(j).disabled = points < JOKER[j].cost;
+    $(j).setAttribute('aria-pressed', k === j);
+  }
+}
+for (const j in JOKER) $(j).onclick = () => {
+  if (busy || pos.every(p => p < 0)) return;
+  arm(armed === j ? null : j);
+  $('info').textContent = !armed ? '' : j === 'sink' ? 'Tippe auf das Floß, das der Strudel versenken soll.' : 'Tippe auf das Floß, das du umfärben willst.';
+};
+function pay(j) { points -= JOKER[j].cost; save(); arm(null); }
+function useJoker(i) {
+  if (armed === 'sink') {
+    pay('sink');
+    const e = els[i];
+    e.classList.add('sink'); e.removeAttribute('tabindex');
+    e.style.transform += ' rotate(270deg) scale(0)';
+    setTimeout(() => e.remove(), 550);
+    $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß versenkt.`;
+    return away(i);
+  }
+  // Nur Farben anbieten, durch deren Bucht das Floß passt
+  const b = L.blocks[i], r = run, size = k => Math.max(...b.s.map(c => c[k])) + 1;
+  const fit = L.gates.filter(g => g.c !== b.c && g.len >= size(g.side % 2));
+  if (!fit.length) { $('info').textContent = 'Dieses Floß passt durch keine andere Bucht. Wähle ein anderes.'; return; }
+  $('paints').replaceChildren(...fit.map(g => {
+    const x = document.createElement('button');
+    x.textContent = COLORS[g.c].n; x.style.background = COLORS[g.c].f;
+    x.onclick = () => {
+      $('colors').close();
+      if (r !== run || pos[i] < 0) return;
+      pay('paint');
+      b.c = g.c;
+      for (const h of els[i].querySelectorAll(':scope > path')) { h.setAttribute('fill', COLORS[b.c].f); h.setAttribute('stroke', COLORS[b.c].f); }
+      $('info').textContent = `Das Floß gehört jetzt zu ${COLORS[b.c].n}.`;
+      refresh();
+    };
+    return x;
+  }));
+  $('colors').showModal();
+}
+
+function point(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); }
+
+function grab(e, i) {
+  if (busy || drag || e.button || pos[i] < 0) return;
+  if (armed) { e.preventDefault(); return useJoker(i); }
+  if (!movable(L, pos, i)) { $('info').textContent = `Dieses Floß liegt noch vor Anker. Bring erst ${L.blocks[i].lock - goneCount(pos)} weitere hinaus.`; return; }
+  const p = point(e);
+  drag = { i, id: e.pointerId, from: pos[i], ox: p.x - pos[i] % L.w, oy: p.y - (pos[i] / L.w | 0) };
+  els[i].classList.remove('glide');
+  svg.setPointerCapture(e.pointerId);
+}
+svg.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { i } = drag, p = point(e);
+  const off = () => [p.x - drag.ox - pos[i] % L.w, p.y - drag.oy - (pos[i] / L.w | 0)];
+  const dirs = ([x, y]) => { // Richtungen zum Zeiger, stärkere Achse zuerst
+    const h = [x > 0 ? 1 : 3, Math.abs(x)], v = [y > 0 ? 2 : 0, Math.abs(y)];
+    return h[1] > v[1] ? [h, v] : [v, h];
+  };
+  while (dirs(off()).some(([d, a]) => a > .5 && step(i, d)));
+  const side = exitSide(L, pos, i, pos[i]);
+  let fx = 0, fy = 0;
+  for (const [d, a] of dirs(off())) {
+    if (d === side && a > .3) { drag = null; return leave(i, side); }
+    const at = pos[i], ok = d === side || step(i, d);
+    pos[i] = at;
+    if (ok) { fx = DIRS[d][0] * Math.min(a, .5); fy = DIRS[d][1] * Math.min(a, .5); break; }
+  }
+  place(i, fx, fy);
+});
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { i, from } = drag;
+  drag = null;
+  els[i].classList.add('glide');
+  const side = exitSide(L, pos, i, pos[i]);
+  if (side >= 0 && pos[i] !== from) return leave(i, side); // schadet nie: ein Floß weniger schafft nur Platz
+  if (pos[i] !== from) moves++;
+  refresh();
+};
+svg.addEventListener('pointerup', drop);
+svg.addEventListener('pointercancel', drop);
+
+function key(e, i) {
+  if (armed && !busy && !drag && pos[i] >= 0 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return useJoker(i); }
+  const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);
+  if (d < 0 || busy || drag || pos[i] < 0) return;
+  e.preventDefault();
+  els[i].classList.add('glide');
+  if (step(i, d)) { moves++; refresh(); }
+  else if (exitSide(L, pos, i, pos[i]) === d) { leave(i, d); els.find((_, j) => pos[j] >= 0)?.focus(); }
+}
+
+$('hint').onclick = async () => {
+  if (busy || drag || pos.every(p => p < 0)) return;
+  // ponytail: Suche läuft im Hauptthread, gedeckelt; in einen Worker, falls sie auf Handys spürbar hakt
+  const plan = solveNext(L, pos, 6000);
+  if (!plan) { $('info').textContent = 'Von hier finde ich keinen kurzen Weg. „Neu anfangen“ hilft weiter.'; return; }
+  const [i, to] = plan[0], back = reach(L, pos, i), way = [], r = run;
+  for (let p = to; p !== pos[i]; p = back.get(p)) way.unshift(p);
+  busy = true;
+  els[i].classList.add('glide');
+  for (const p of way) {
+    pos[i] = p; place(i);
+    await new Promise(f => setTimeout(f, 110));
+    if (r !== run) return;
+  }
+  busy = false;
+  $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß bewegt.`;
+  if (plan.length === 1) { const s = exitSide(L, pos, i, to); $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß nach ${SIDES[s]} hinaus.`; leave(i, s); }
+  else { moves++; refresh(); }
+};
+const next = () => load((at[tier] + 1) % LEVELS[tier].length);
+$('skip').onclick = next;
+$('tiers').onchange = e => { tier = +e.target.value; load(at[tier]); };
+$('reset').onclick = () => load(at[tier]);
+$('again').onclick = () => { $('won').close(); load(at[tier]); };
+$('next').onclick = () => { $('won').close(); next(); };
+$('pick').onclick = () => {
+  $('grid').replaceChildren(...LEVELS[tier].map((_, n) => {
+    const b = document.createElement('button');
+    b.textContent = n + 1;
+    if (done.has(id(n))) { b.className = 'done'; b.setAttribute('aria-label', `Teich ${n + 1}, gelöst`); }
+    if (n === at[tier]) b.setAttribute('aria-current', 'true');
+    b.onclick = () => { $('list').close(); load(n); };
+    return b;
+  }));
+  $('list').showModal();
+};
+$('tiers').querySelectorAll('input')[tier].checked = true;
+load(at[tier]);
+</script>
+</body>
+</html>
