@@ -1,0 +1,3 @@
+# Statische Seite ohne Bauschritt: Netlify veröffentlicht jeden Push auf main direkt.
+[build]
+  publish = "."
