@@ -31,7 +31,7 @@ button::before{content:"";position:absolute;z-index:-1;inset:4px 6px 54%;border-
 button:hover:not(:disabled){filter:brightness(1.06)}
 button:active:not(:disabled){translate:0 4px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--b) 55%,#fff),0 0 0 var(--low)}
 button.main,#sink,#paint,#hint,#paints button{--t:#fff;text-shadow:0 1px 2px #0007}
-button.main{--b:#159a3a}#sink{--b:#e2531b}#paint{--b:#8a46d8}#hint{--b:#1c74dc}
+button.main{--b:#159a3a}#sink{--b:#e2531b}#paint{--b:#8a46d8;background:linear-gradient(100deg,#e8202b,#f07c00 20%,#d9a800 38%,#17a338 56%,#1a70e0 76%,#8a35dc);text-shadow:0 1px 2px #000a,0 0 5px #0008}#hint{--b:#1c74dc}
 button svg{width:1.45em;height:1.45em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #0004)}
 .price{display:inline-flex;align-items:center;gap:.25em;padding:.1em .5em .1em .3em;border-radius:99px;background:#0000003d;font-size:.9em}
 footer{display:grid;grid-template-columns:repeat(3,1fr)}
@@ -129,6 +129,7 @@ const $ = id => document.getElementById(id), svg = $('board');
 const COLORS = [
   { n: 'Rot', f: '#ee2a1f' }, { n: 'Gelb', f: '#ffc400' }, { n: 'Blau', f: '#1769f0' },
   { n: 'Pink', f: '#e63aa6' }, { n: 'Grün', f: '#17a83c' }, { n: 'Orange', f: '#ff7a0a' }];
+const SPECTRUM = ['#f5222d', '#ff8a00', '#ffd500', '#1fbf3f', '#1c7cf2', '#9a3df0'];
 const RAINBOW = { n: 'Regenbogen', f: '#8f7bd8' };
 const look = b => b.any ? RAINBOW : COLORS[b.c];
 const SIDES = ['oben', 'rechts', 'unten', 'links'];
@@ -328,8 +329,14 @@ function draw() {
     for (const [x, y] of b.s) { // gewölbtes Feld: Schattenkante, Fläche, Glanzlicht
       el('rect', { class: 'dip', x: x + .11, y: y + .1, width: .78, height: .77, rx: .16 }, body);
       const t = el('rect', { class: 'dome', x: x + .12, y: y + .08, width: .76, height: .74, rx: .15 }, body);
-      if (b.any) t.style.fill = COLORS[(x + y * 2) % 5].f;
+      if (b.any) { t.style.fill = `url(#rb${i})`; t.previousSibling.style.fill = '#10062a66'; }
       el('rect', { fill: 'url(#shine)', x: x + .17, y: y + .11, width: .66, height: .22, rx: .11 }, body);
+    }
+    if (b.any) { // Regenbogen läuft schräg über den ganzen Klotz
+      const [x2, y2] = size(b), rb = el('linearGradient', { id: 'rb' + i, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2, y2 }, defs);
+      SPECTRUM.forEach((c, k) => el('stop', { offset: k / (SPECTRUM.length - 1), 'stop-color': c }, rb));
+      const top = body.querySelector('.top');
+      top.style.fill = top.style.stroke = `url(#rb${i})`;
     }
     extras(body, b);
     el('g', { class: 'mark' }, body);
