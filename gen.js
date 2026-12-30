@@ -6,12 +6,12 @@ const OUT = path.join(__dirname, 'levels.js');
 const os = require('os'), { Worker, isMainThread, parentPort } = require('worker_threads');
 const CHUNK = 10; // Level je Arbeitspaket
 // count: Level der Stufe (Vielfaches von CHUNK), w/h: Grundgröße, fill: Füllgrad, min/max: Rangierzüge der Löserlösung, cap: Suchtiefe
-// rails/rainbow/gold: Höchstzahl der Spezialklötze, big: auch große Formen
+// rails/rainbow: Höchstzahl der Spezialklötze, big: auch große Formen
 const TIERS = [
-  { count: 100, w: 4, h: 6, colors: 2, fill: .46, walls: 0, gateLocks: 0, raftLocks: 0, rails: 0, rainbow: 0, gold: 1, min: 1, max: 5, cap: 1000 },
-  { count: 100, w: 5, h: 7, colors: 3, fill: .52, walls: 2, gateLocks: 1, raftLocks: 0, rails: 1, rainbow: 1, gold: 1, min: 4, max: 9, cap: 1000 },
-  { count: 1000, w: 6, h: 8, colors: 4, fill: .6, walls: 2, gateLocks: 2, raftLocks: 1, rails: 2, rainbow: 1, gold: 1, big: 1, min: 9, max: 15, cap: 1200 },
-  { count: 200, w: 6, h: 9, colors: 5, fill: .64, walls: 3, gateLocks: 2, raftLocks: 2, rails: 2, rainbow: 1, gold: 1, big: 1, min: 16, max: 99, cap: 2000 }];
+  { count: 100, w: 4, h: 6, colors: 2, fill: .46, walls: 0, gateLocks: 0, raftLocks: 0, rails: 0, rainbow: 0, min: 1, max: 5, cap: 1000 },
+  { count: 100, w: 5, h: 7, colors: 3, fill: .52, walls: 2, gateLocks: 1, raftLocks: 0, rails: 1, rainbow: 1, min: 4, max: 9, cap: 1000 },
+  { count: 1000, w: 6, h: 8, colors: 4, fill: .6, walls: 2, gateLocks: 2, raftLocks: 1, rails: 2, rainbow: 1, big: 1, min: 9, max: 15, cap: 1200 },
+  { count: 200, w: 6, h: 9, colors: 5, fill: .64, walls: 3, gateLocks: 2, raftLocks: 2, rails: 2, rainbow: 1, big: 1, min: 16, max: 99, cap: 2000 }];
 
 // Spielt die Löserlösung nach und prüft jeden Schritt mit eigenen, bewusst einfachen Regeln
 function replay(L, name) {
@@ -109,8 +109,7 @@ function candidate(T) {
   const spare = blocks.slice(colors).sort(() => rnd() - .5); // die ersten Klötze sichern jedem Tor eine Farbe
   for (let k = int(T.rainbow + 1); k-- && spare.length;) Object.assign(spare.pop(), { any: 1, c: -1 });
   for (let k = int(T.rails + 1); k-- && spare.length;) spare.pop().axis = int(2);
-  for (let k = int(T.gold + 1); k-- && spare.length;) spare.pop().gold = 1;
-  const plain = blocks.filter(b => !b.any && b.axis === undefined && !b.gold);
+  const plain = blocks.filter(b => !b.any && b.axis === undefined);
   const rim = [w, h, w, h].map(l => new Uint8Array(l));
   for (let c = 0; c < colors; c++) {
     const side = int(4), rimLen = rim[side].length;

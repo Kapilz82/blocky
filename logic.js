@@ -1,6 +1,6 @@
 // Spielregeln + Löser. Läuft im Browser (global) und in Node (gen.js).
 // Level: {w,h,walls:[zelle],blocks:[{s:[[x,y]..],c,p,lock?}],gates:[{side,at,len,c,lock?}]}
-// Spezialklötze: any = passt durch jedes Tor, axis 0/1 = fährt nur waagerecht/senkrecht, gold = Münzen (nur Anzeige)
+// Spezialklötze: any = passt durch jedes Tor, axis 0/1 = fährt nur waagerecht/senkrecht
 // Position p = y*w+x der linken oberen Ecke; -1 = Klotz ist weg. side: 0 oben, 1 rechts, 2 unten, 3 links.
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 

@@ -21,14 +21,13 @@ Stufe und Level wählst du im Menü ☰. **Weiter** springt jederzeit zum nächs
 
 - **Regenbogen:** passt durch jedes Tor.
 - **Pfeil:** fährt nur in Pfeilrichtung.
-- **Schatz:** bringt 3 Münzen.
 - **Anker, Seerosen, Schlösser:** sperren einen Klotz oder ein Tor. Die Zahl zeigt, wie viele Klötze vorher noch hinausmüssen.
 
 **Münzen und Joker**
 
-- Gelöste Level bringen je nach Stufe 2, 4, 7 oder 15 Münzen, beim Wiederholen 1.
-- **Knaller** (40) entfernt einen Klotz.
-- **Farbtopf** (25) färbt einen Klotz um. Er bietet nur Farben an, mit denen das Level lösbar bleibt.
+- Jedes neu gelöste Level bringt 1 Münze. Jeder Joker kostet 3, es gibt also einen Joker nach drei Leveln.
+- **Knaller** entfernt einen Klotz.
+- **Farbtopf** färbt einen Klotz um. Er bietet nur Farben an, mit denen das Level lösbar bleibt.
 - Beide Joker senken die Zahlen auf allen Sperren um 1.
 
 **Aufs iPad:** Seite in Safari öffnen, dann Teilen → Zum Home-Bildschirm. Der Spielstand bleibt auf dem Gerät.

@@ -14,7 +14,7 @@
 @media (prefers-color-scheme:dark){:root{--page:#18211f;--ink:#e9eee2;--soft:#a3b5ae;--water:#34574f;--ripple:#3d635a;--shore:#6d6649;--rock:#1f2b28;--card:#22302d;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+body{background:var(--page);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));height:100dvh;gap:8px}
 header,footer{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}
@@ -22,11 +22,18 @@ h1{font-size:1.5rem} h2{font-size:1.6rem}
 #info{margin:0;min-height:2.4em;font-size:.88em;line-height:1.2;color:var(--soft)}
 #board{flex:1;min-height:0;width:100%;max-width:640px;touch-action:none;user-select:none;-webkit-user-select:none}
 button,label{touch-action:manipulation}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
-button{box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 30%,var(--page));transition:translate .08s,box-shadow .08s}
-button:hover{border-color:var(--ink)}
-button:active:not(:disabled){translate:0 3px;box-shadow:none}
-button.main{background:linear-gradient(#2cc956,#128a30);color:#fff;border-color:#0d6b25;box-shadow:0 3px 0 #0a4f1b;font-weight:600;text-shadow:0 1px 1px #0006}
+/* Knöpfe wie die Klötze: --b Grundfarbe, --t Schrift */
+button{--b:#f3ead2;--t:#3b3a2c;--low:color-mix(in srgb,var(--b) 62%,#1a1030);position:relative;isolation:isolate;font:inherit;font-weight:700;color:var(--t);
+ display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:46px;padding:0 16px;border:0;border-radius:15px;cursor:pointer;
+ background:linear-gradient(color-mix(in srgb,var(--b) 84%,#fff),var(--b) 55%,color-mix(in srgb,var(--b) 90%,#1a1030));
+ box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--b) 55%,#fff),0 4px 0 var(--low),0 7px 9px -2px #10203055;transition:translate .09s,box-shadow .09s,filter .15s}
+button::before{content:"";position:absolute;z-index:-1;inset:4px 6px 54%;border-radius:10px 10px 14px 14px;background:linear-gradient(#ffffffa6,#ffffff14)}
+button:hover:not(:disabled){filter:brightness(1.06)}
+button:active:not(:disabled){translate:0 4px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--b) 55%,#fff),0 0 0 var(--low)}
+button.main,#sink,#paint,#hint,#paints button{--t:#fff;text-shadow:0 1px 2px #0007}
+button.main{--b:#159a3a}#sink{--b:#e2531b}#paint{--b:#8a46d8}#hint{--b:#1c74dc}
+button svg{width:1.45em;height:1.45em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #0004)}
+.price{display:inline-flex;align-items:center;gap:.25em;padding:.1em .5em .1em .3em;border-radius:99px;background:#0000003d;font-size:.9em}
 footer{display:grid;grid-template-columns:repeat(3,1fr)}
 footer button{padding:0 6px}
 :focus-visible{outline:3px solid #d9822b;outline-offset:2px}
@@ -52,40 +59,43 @@ dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);paddi
 dialog::backdrop{background:#0f1d1a99}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:16px 0}
 #grid button{padding:0}
-#grid .done{background:var(--water)}
-#grid [aria-current]{border:2px solid var(--ink)}
+#grid .done{--b:#8fd0a0}
+#grid [aria-current]{outline:3px solid #1c74dc;outline-offset:1px}
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;overflow:hidden;background:var(--card);margin:0;padding:0}
 .tiers label{position:relative;display:grid;place-items:center;min-height:44px;cursor:pointer}
 .tiers input{position:absolute;opacity:0}
 .tiers label:has(:checked){background:var(--water);font-weight:600}
 .tiers label:has(:focus-visible){outline:3px solid #d9822b;outline-offset:-3px}
 .jokers{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
-#purse{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.25em;font-variant-numeric:tabular-nums}
+#purse{padding:.25em .7em .25em .4em;border-radius:99px;background:#26403d;color:#fff;box-shadow:inset 0 2px 4px #0007,0 1px 0 #fff8;display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.25em;font-variant-numeric:tabular-nums}
 .coin{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;vertical-align:-.18em;flex:none;
  background:radial-gradient(circle at 50% 50%,#ffd84d 0 42%,#e8a400 44% 52%,#ffcb2e 54%);box-shadow:inset 0 .08em 0 #fff6c4,0 .09em 0 #a86f00}
 .fly{position:fixed;left:0;top:0;pointer-events:none;z-index:5}
 .bit{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 3px 0 #ffffff80,0 2px 0 #0003}
 #text{flex:1;min-width:0}
 #level{font-weight:600}
-#menuBtn{padding:0;width:52px;font-size:1.5em;line-height:1}
+#menuBtn{padding:0;width:54px;flex:none}
+#menuBtn svg{width:28px;height:28px}
 #menu .tiers{margin:16px 0}
 .raft .body{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes pop{from{transform:translateY(-.8px) scale(.3);opacity:0}}
 .jokers button{padding:0 8px}
-button[aria-pressed=true]{background:#fff3d6;color:#26403d;border-color:#d9822b}
-button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{outline:4px solid #ffcb2e;outline-offset:2px;animation:ready .7s ease-in-out infinite alternate}
+@keyframes ready{to{filter:brightness(1.2)}}
+button:disabled{filter:saturate(.3) brightness(1.08);opacity:.62;cursor:default}
 svg.aim .raft{cursor:crosshair}
 .raft.sink{transition:transform .5s ease-in,opacity .5s;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
 #paints{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-#paints button{color:#fff;text-shadow:0 1px 2px #0009}
 .row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-#bar{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px}
+#bar{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;padding:10px 12px 14px;border-radius:22px;background:linear-gradient(color-mix(in srgb,var(--shore) 78%,#fff),var(--shore));box-shadow:inset 0 0 0 2px #ffffff59,0 4px 0 color-mix(in srgb,var(--shore) 60%,#1a1030)}
+#bar #info{color:color-mix(in srgb,var(--ink) 82%,var(--shore))}
 @media (orientation:landscape) and (min-width:640px){ /* alles in einer Leiste unten, das Feld bekommt den Rest */
  body{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:4px}
  #board{max-width:none}
- #bar{max-width:none;flex-direction:row;align-items:center}
+ #bar{max-width:none;flex-direction:row;align-items:center;gap:10px;padding:7px 10px 12px}
+ #info{min-height:0}
  header{flex:1;width:auto;max-width:none;min-width:0}
- .jokers,footer{width:auto;display:flex}
+ .jokers,footer{width:auto;display:flex;gap:9px}
  #bar button{white-space:nowrap;padding:0 12px}
  #bar #skip{padding:0 20px}
 }
@@ -97,9 +107,9 @@ svg.aim .raft{cursor:crosshair}
 <body>
 <svg id="board" role="group" aria-label="Spielfeld"></svg>
 <div id="bar">
-<header><button id="menuBtn" aria-label="Menü">☰</button><div id="text"><span id="level"></span><p id="info" role="status"></p></div><span id="purse"><span class="coin"></span><span id="points" aria-label="Münzen"></span></span></header>
+<header><button id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button><div id="text"><span id="level"></span><p id="info" role="status"></p></div><span id="purse"><span class="coin"></span><span id="points" aria-label="Münzen"></span></span></header>
 <div class="jokers"><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
-<footer><button id="reset">Neustart</button><button id="hint">Tipp</button><button class="main" id="skip">Weiter</button></footer>
+<footer><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.8 3.2v4.3h-4.3"/></svg>Neustart</button><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.2c0-2-3.2-3.4-3.2-7.200a6 6 0 0 1 12 0c0 3.800-3.200 5.200-3.200 7.200zM10 21h4"/></svg>Tipp</button><button class="main" id="skip">Weiter<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500L12 12l-6.500 6.500M12.500 5.500L19 12l-6.500 6.500"/></svg></button></footer>
 </div>
 
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Blocky</h2>
@@ -124,19 +134,18 @@ const look = b => b.any ? RAINBOW : COLORS[b.c];
 const SIDES = ['oben', 'rechts', 'unten', 'links'];
 
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem('blocky2')) || {}; } catch {}
+try { saved = JSON.parse(localStorage.getItem('blocky3')) || {}; } catch {}
 const done = new Set(saved.done || []);
 // at = zuletzt gespielter Teich je Stufe
 let tier = LEVELS[saved.tier] ? saved.tier : 0;
 const at = LEVELS.map((t, i) => t[saved.at?.[i]] ? saved.at[i] : 0);
 const id = n => tier + '-' + n;
-const save = () => { try { localStorage.setItem('blocky2', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
+const save = () => { try { localStorage.setItem('blocky3', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
 
-// Münzen: 3 für einen Schatzklotz, dazu volle Belohnung je Stufe beim ersten Lösen, danach ein kleiner Trostpreis
-const REWARD = [2, 4, 7, 15], REPEAT = 1;
+// Münzen: 1 je neu gelöstem Level, ein Joker kostet 3, also ein Joker nach drei Leveln
 const TIER = ['Leicht', 'Mittel', 'Schwer', 'Ultra'];
-const JOKER = { sink: { n: 'Knaller', cost: 40 }, paint: { n: 'Farbtopf', cost: 25 } };
-let points = Number.isFinite(saved.points) ? saved.points : 25, armed = null;
+const JOKER = { sink: { n: 'Knaller', icon: '<path d="M12 2.500l2.200 5.200 5.300-2-2 5.300 5 2-5 2 1.500 5.200-5.200-2.200L12 22l-1.800-4-5.200 2.200L6.500 15l-5-2 5-2-2-5.300 5.300 2z" fill="currentColor"/>', cost: 3 }, paint: { n: 'Farbtopf', icon: '<path d="M5 10h14l-1.300 10.500H6.300zM5 10a7 5.500 0 0 1 14 0"/><path d="M9 10v4.500a1.500 1.500 0 0 0 3 0V10z" fill="currentColor"/>', cost: 3 } };
+let points = Number.isFinite(saved.points) ? saved.points : 0, armed = null;
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const middle = e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
@@ -237,11 +246,6 @@ function extras(m, b) {
     const d = `M${a} 0H${z}M${a + .13} -.13L${a} 0L${a + .13} .13M${z - .13} -.13L${z} 0L${z - .13} .13`;
     for (const [stroke, sw] of [['#1d2730', .17], ['#e9eff3', .09]]) el('path', { d, fill: 'none', stroke, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
   }
-  if (b.gold) {
-    const g = el('g', { transform: `translate(${mx + .5} ${my + .45})` }, m);
-    for (const [r, fill, cy] of [[.29, '#8a5a00', .04], [.29, '#ffcb2e', 0], [.2, '#e8a400', 0], [.17, '#ffdf6b', 0]]) el('circle', { r, cy, fill }, g);
-    el('ellipse', { cx: -.09, cy: -.15, rx: .08, ry: .04, fill: '#fff', transform: 'rotate(-30)' }, g);
-  }
 }
 function sluice(parent, g, n) {
   const [x, y] = g.mid, v = g.side % 2, len = g.len - .16;
@@ -276,7 +280,6 @@ function load(n) {
   const first = f => all.findIndex(f) === n;
   $('info').textContent =
     n === 0 && !tier ? 'Schiebe jeden Klotz durch das Tor mit derselben Farbe und zieh ihn hinaus. Ist der Weg frei, reicht Antippen.' :
-    first(l => l.blocks.some(b => b.gold)) ? 'Schatzklotz: Bring ihn hinaus, das gibt extra Münzen.' :
     first(l => l.blocks.some(b => b.any)) ? 'Der Regenbogenklotz passt durch jedes Tor.' :
     first(l => l.blocks.some(b => b.axis !== undefined)) ? 'Klötze mit Pfeil fahren nur in Pfeilrichtung.' :
     first(l => l.walls.length) ? 'Felsen lassen sich nicht bewegen. Schiebe darum herum.' :
@@ -352,7 +355,7 @@ function refresh() {
     m.replaceChildren();
     if (left > 0) (i % 2 ? lilies : ropes)(m, b.s, b.s[b.s.length >> 1], left);
     els[i].classList.toggle('locked', left > 0);
-    els[i].setAttribute('aria-label', `${look(b).n}, Klotz${b.axis === undefined ? '' : b.axis ? ', nur senkrecht' : ', nur waagerecht'}${b.gold ? ', mit Schatz' : ''}, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, gesperrt, noch ${left}` : ''));
+    els[i].setAttribute('aria-label', `${look(b).n}, Klotz${b.axis === undefined ? '' : b.axis ? ', nur senkrecht' : ', nur waagerecht'}, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, gesperrt, noch ${left}` : ''));
   });
 }
 const place = (i, fx = 0, fy = 0) => els[i].style.transform = `translate(${pos[i] % L.w + fx}px,${(pos[i] / L.w | 0) + fy}px)`;
@@ -378,7 +381,6 @@ function leave(i, side) {
   moves++;
   const b = L.blocks[i], gate = L.gates.find(g => g.side === side && (b.any || g.c === b.c));
   gate.box.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 500);
-  if (b.gold && !done.has(id(at[tier]))) earn(3, ...middle(gate.box));
   away(i);
 }
 
@@ -386,10 +388,10 @@ function away(i) {
   pos[i] = -1;
   refresh();
   if (pos.some(q => q >= 0)) return;
-  const gain = done.has(id(at[tier])) ? REPEAT : REWARD[tier], [x, y] = middle(svg), r = run;
+  const gain = done.has(id(at[tier])) ? 0 : 1, [x, y] = middle(svg), r = run;
   done.add(id(at[tier])); arm(null);
-  $('wonText').innerHTML = `Du hast ${moves} Züge gebraucht und <span class="coin"></span> ${gain} Münzen gewonnen.`;
-  earn(gain, x, y);
+  $('wonText').innerHTML = `Du hast ${moves} Züge gebraucht` + (gain ? ` und <span class="coin"></span> ${gain} gewonnen.` : '.');
+  if (gain) earn(gain, x, y);
   burst(x, y, COLORS.map(c => c.f), 46, Math.min(innerWidth, 900) * .8);
   setTimeout(() => { if (r === run) $('won').showModal(); }, calm ? 300 : 1700);
 }
@@ -399,7 +401,7 @@ function arm(k) {
   armed = k;
   svg.classList.toggle('aim', !!k);
   for (const j in JOKER) {
-    $(j).innerHTML = `${JOKER[j].n} <span class="coin"></span> ${JOKER[j].cost}`;
+    $(j).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${JOKER[j].icon}</svg>${JOKER[j].n}<span class="price"><span class="coin"></span>${JOKER[j].cost}</span>`;
     $(j).disabled = points < JOKER[j].cost;
     $(j).setAttribute('aria-pressed', k === j);
   }
@@ -429,7 +431,7 @@ function useJoker(i) {
   if (!fit.length) { $('info').textContent = 'Mit einer anderen Farbe ginge das Level nicht mehr auf. Wähle einen anderen Klotz.'; return; }
   $('paints').replaceChildren(...fit.map(g => {
     const x = document.createElement('button');
-    x.textContent = COLORS[g.c].n; x.style.background = COLORS[g.c].f;
+    x.textContent = COLORS[g.c].n; x.style.setProperty('--b', COLORS[g.c].f);
     x.onclick = () => {
       $('colors').close();
       if (r !== run || pos[i] < 0) return;
