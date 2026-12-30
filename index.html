@@ -23,8 +23,12 @@ h1{font-size:1.5rem} h2{font-size:1.6rem}
 #board{flex:1;min-height:0;width:100%;max-width:640px;touch-action:none;user-select:none;-webkit-user-select:none}
 button,label{touch-action:manipulation}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button{box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 30%,var(--page));transition:translate .08s,box-shadow .08s}
 button:hover{border-color:var(--ink)}
-button.main{background:var(--ink);color:var(--page)}
+button:active:not(:disabled){translate:0 3px;box-shadow:none}
+button.main{background:linear-gradient(#2cc956,#128a30);color:#fff;border-color:#0d6b25;box-shadow:0 3px 0 #0a4f1b;font-weight:600;text-shadow:0 1px 1px #0006}
+footer{display:grid;grid-template-columns:repeat(3,1fr)}
+footer button{padding:0 6px}
 :focus-visible{outline:3px solid #d9822b;outline-offset:2px}
 .raft{cursor:grab;outline:none}.raft.locked{cursor:not-allowed}
 .hull{stroke-linejoin:round;stroke-width:.24;fill:var(--k);stroke:var(--k)}
@@ -34,6 +38,11 @@ button.main{background:var(--ink);color:var(--page)}
 .top{--k:var(--c);stroke-width:.17}
 .gloss{fill:url(#gloss);stroke:none}
 .raft:focus-visible .side{--k:var(--ink)}
+.raft .shade{transition:translate .12s,opacity .12s}
+.raft.held{cursor:grabbing}
+.raft.held .shade{translate:0 .09px;opacity:.45}
+.ripple{fill:none;stroke:#fff;stroke-width:.06;transform-box:fill-box;transform-origin:center;animation:ripple .9s ease-out both;pointer-events:none}
+@keyframes ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.6);opacity:0}}
 .raft.glide{transition:transform .09s linear}
 .raft.leave{transition:transform .45s ease-in,opacity .45s ease-in;opacity:0;pointer-events:none}
 text{font:600 .36px "Segoe UI",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -68,7 +77,7 @@ svg.aim .raft{cursor:crosshair}
  #points{grid-column:1/-1}
 }
 @media (orientation:landscape) and (min-width:900px) and (min-height:600px){body{font-size:19px} button,.tiers label{min-height:58px}}
-@media (prefers-reduced-motion:reduce){.raft.glide,.raft.leave{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.raft.glide,.raft.leave{transition-duration:.01s}.ripple{display:none}}
 </style>
 </head>
 <body>
@@ -79,7 +88,7 @@ svg.aim .raft{cursor:crosshair}
 <p id="info" role="status"></p>
 <svg id="board" role="group" aria-label="Teich"></svg>
 <div class="jokers"><span id="points"></span><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
-<footer><button id="reset">Neu anfangen</button><button id="hint">Zug zeigen</button><button class="main" id="skip">Weiter</button></footer>
+<footer><button id="reset">Neustart</button><button id="hint">Tipp</button><button class="main" id="skip">Weiter</button></footer>
 
 <dialog id="list" aria-labelledby="lt"><h2 id="lt">Teiche</h2><div id="grid"></div><form method="dialog"><button>Schließen</button></form></dialog>
 <dialog id="colors" aria-labelledby="ct"><h2 id="ct">Neue Farbe</h2><div id="paints"></div><form method="dialog"><button>Abbrechen</button></form></dialog>
@@ -236,7 +245,11 @@ function step(i, d) {
 
 function leave(i, side) {
   const p = pos[i], d = DIRS[side], e = els[i];
+  e.classList.remove('held');
   e.classList.add('leave');
+  const s = L.blocks[i].s, mid = k => (Math.max(...s.map(c => c[k])) + 1) / 2;
+  const wave = el('circle', { class: 'ripple', cx: p % L.w + mid(0), cy: (p / L.w | 0) + mid(1), r: .9 }, svg);
+  setTimeout(() => wave.remove(), 900);
   e.style.transform = `translate(${p % L.w + d[0] * 2.5}px,${(p / L.w | 0) + d[1] * 2.5}px)`;
   e.removeAttribute('tabindex');
   setTimeout(() => e.remove(), 500);
@@ -311,6 +324,7 @@ function grab(e, i) {
   const p = point(e);
   drag = { i, id: e.pointerId, from: pos[i], ox: p.x - pos[i] % L.w, oy: p.y - (pos[i] / L.w | 0) };
   els[i].classList.remove('glide');
+  els[i].classList.add('held');
   svg.setPointerCapture(e.pointerId);
 }
 svg.addEventListener('pointermove', e => {
@@ -336,6 +350,7 @@ const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
   const { i, from } = drag;
   drag = null;
+  els[i].classList.remove('held');
   els[i].classList.add('glide');
   const side = exitSide(L, pos, i, pos[i]);
   if (side >= 0 && pos[i] !== from) return leave(i, side); // schadet nie: ein Floß weniger schafft nur Platz
@@ -359,7 +374,7 @@ $('hint').onclick = async () => {
   if (busy || drag || pos.every(p => p < 0)) return;
   // ponytail: Suche läuft im Hauptthread, gedeckelt; in einen Worker, falls sie auf Handys spürbar hakt
   const plan = solveNext(L, pos, 6000);
-  if (!plan) { $('info').textContent = 'Von hier finde ich keinen kurzen Weg. „Neu anfangen“ hilft weiter.'; return; }
+  if (!plan) { $('info').textContent = 'Von hier finde ich keinen kurzen Weg. „Neustart“ hilft weiter.'; return; }
   const [i, to] = plan[0], back = reach(L, pos, i), way = [], r = run;
   for (let p = to; p !== pos[i]; p = back.get(p)) way.unshift(p);
   busy = true;
