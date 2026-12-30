@@ -27,7 +27,13 @@ button:hover{border-color:var(--ink)}
 button.main{background:var(--ink);color:var(--page)}
 :focus-visible{outline:3px solid #d9822b;outline-offset:2px}
 .raft{cursor:grab;outline:none}.raft.locked{cursor:not-allowed}
-.raft:focus-visible .hull{stroke:var(--ink)}
+.hull{stroke-linejoin:round;stroke-width:.24;fill:var(--k);stroke:var(--k)}
+.shade{--k:#06201c;opacity:.3}
+.side{--k:color-mix(in srgb,var(--c) 58%,#10062a)}
+.rim{--k:color-mix(in srgb,var(--c) 45%,#fff)}
+.top{--k:var(--c);stroke-width:.17}
+.gloss{fill:url(#gloss);stroke:none}
+.raft:focus-visible .side{--k:var(--ink)}
 .raft.glide{transition:transform .09s linear}
 .raft.leave{transition:transform .45s ease-in,opacity .45s ease-in;opacity:0;pointer-events:none}
 text{font:600 .36px "Segoe UI",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -86,8 +92,8 @@ svg.aim .raft{cursor:crosshair}
 const $ = id => document.getElementById(id), svg = $('board');
 // Jede Farbe hat eine eigene Blütenblattzahl, damit das Spiel auch ohne Farbsehen funktioniert.
 const COLORS = [
-  { n: 'Mohn', f: '#c8553d', k: 3 }, { n: 'Raps', f: '#dfae36', k: 4 }, { n: 'Iris', f: '#49659e', k: 5 },
-  { n: 'Malve', f: '#b0708f', k: 6 }, { n: 'Farn', f: '#55803f', k: 8 }, { n: 'Kastanie', f: '#6e4a35', k: 2 }];
+  { n: 'Mohn', f: '#ee2a1f', k: 3 }, { n: 'Raps', f: '#ffc400', k: 4 }, { n: 'Iris', f: '#1769f0', k: 5 },
+  { n: 'Malve', f: '#e63aa6', k: 6 }, { n: 'Farn', f: '#17a83c', k: 8 }, { n: 'Kürbis', f: '#ff7a0a', k: 2 }];
 const SIDES = ['oben', 'rechts', 'unten', 'links'];
 
 let saved = {};
@@ -112,11 +118,16 @@ const el = (tag, attrs, parent) => {
   if (parent) parent.append(e);
   return e;
 };
-function blossom(parent, c, x, y, r) {
-  const g = el('g', { transform: `translate(${x} ${y})`, 'pointer-events': 'none' }, parent), k = COLORS[c].k;
+// Erhabene Blüte: dunkle Kopie leicht versetzt darunter, helle obenauf
+function blossom(parent, c, x, y, r, top = 'fill:#fffaf0') {
+  petals(parent, c, x, y + r * .16, r, 'fill:color-mix(in srgb,var(--c) 55%,#10062a)');
+  petals(parent, c, x, y, r, top);
+}
+function petals(parent, c, x, y, r, style) {
+  const g = el('g', { transform: `translate(${x} ${y})`, 'pointer-events': 'none', style }, parent), k = COLORS[c].k;
   for (let i = 0; i < k; i++)
-    el('ellipse', { cy: -r * .58, rx: r * (k > 5 ? .2 : .29), ry: r * .42, fill: '#fff3d6', transform: `rotate(${i * 360 / k})` }, g);
-  el('circle', { r: r * .2, fill: '#fff3d6' }, g);
+    el('ellipse', { cy: -r * .58, rx: r * (k > 5 ? .2 : .29), ry: r * .42, transform: `rotate(${i * 360 / k})` }, g);
+  el('circle', { r: r * .24 }, g);
 }
 // Umriss eines Floßes: Zellen + Brücken zwischen Nachbarn; die runde Kontur glättet die Ecken
 function hull(s) {
@@ -146,37 +157,56 @@ function load(n) {
 function draw() {
   svg.replaceChildren();
   svg.setAttribute('viewBox', `-.8 -.8 ${L.w + 1.6} ${L.h + 1.6}`);
-  el('rect', { x: -.6, y: -.6, width: L.w + 1.2, height: L.h + 1.2, rx: .7, fill: 'var(--shore)' }, svg);
-  el('rect', { width: L.w, height: L.h, rx: .12, fill: 'var(--water)' }, svg);
+  const defs = el('defs', {}, svg);
+  const grad = (id, ...stops) => { // senkrechter Verlauf: [Position, Farbe, Deckkraft]
+    const g = el('linearGradient', { id, x2: 0, y2: 1 }, defs);
+    for (const [offset, c, o] of stops) el('stop', { offset, 'stop-color': c, 'stop-opacity': o }, g);
+  };
+  grad('gloss', [0, '#fff', .42], [.45, '#fff', .04], [1, '#10062a', .16]);
+  grad('deep', [0, '#062a28', .38], [.12, '#062a28', .06], [1, '#fff', .1]);
+  const bank = { x: -.6, width: L.w + 1.2, height: L.h + 1.2, rx: .5 };
+  el('rect', { ...bank, y: -.48, fill: '#06201c', opacity: .35 }, svg);
+  el('rect', { ...bank, y: -.6, fill: 'var(--shore)' }, svg);
+  el('rect', { x: -.57, y: -.57, width: L.w + 1.14, height: L.h + 1.14, rx: .47, fill: 'none', stroke: '#fff', 'stroke-width': .05, opacity: .4 }, svg);
+  for (const fill of ['var(--water)', 'url(#deep)']) el('rect', { width: L.w, height: L.h, rx: .12, fill }, svg);
   for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++)
     el('circle', { cx: x + .5, cy: y + .5, r: .07, fill: 'var(--ripple)' }, svg);
   for (const c of L.walls)
-    el('path', { d: 'M.12 .6Q.1 .2 .45 .12Q.85 .1 .9 .5Q.92 .88 .5 .9Q.15 .9 .12 .6z', fill: 'var(--rock)', transform: `translate(${c % L.w} ${c / L.w | 0})` }, svg);
+    el('path', { d: 'M.12 .6Q.1 .2 .45 .12Q.85 .1 .9 .5Q.92 .88 .5 .9Q.15 .9 .12 .6z', fill: 'var(--rock)', stroke: '#06201c', 'stroke-width': .03, transform: `translate(${c % L.w} ${c / L.w | 0})` }, svg),
+    el('ellipse', { cx: c % L.w + .42, cy: (c / L.w | 0) + .32, rx: .2, ry: .09, fill: '#fff', opacity: .35 }, svg);
   L.gates.forEach(g => {
     const v = g.side % 2, off = g.side === 1 ? L.w : g.side === 2 ? L.h : -.6;
     const x = v ? off : g.at, y = v ? g.at : off, w = v ? .6 : g.len, h = v ? g.len : .6;
-    g.el = el('g', {}, svg);
-    el('rect', { x: x + (v ? 0 : .05), y: y + (v ? .05 : 0), width: w - (v ? 0 : .1), height: h - (v ? .1 : 0), rx: .1, fill: COLORS[g.c].f }, g.el);
+    g.el = el('g', { style: `--c:${COLORS[g.c].f}` }, svg);
+    g.box = el('g', {}, g.el);
+    el('rect', { x: x + (v ? 0 : .05), y: y + (v ? .05 : 0), width: w - (v ? 0 : .1), height: h - (v ? .1 : 0), rx: .1, fill: 'var(--c)' }, g.box);
+    const face = g.box.firstChild.cloneNode();
+    face.setAttribute('fill', 'url(#gloss)'); face.setAttribute('stroke', '#fff'); face.setAttribute('stroke-width', .03); face.setAttribute('stroke-opacity', .5);
+    g.box.append(face);
     g.mid = [x + w / 2, y + h / 2];
   });
   els = L.blocks.map((b, i) => {
-    const g = el('g', { class: 'raft', tabindex: 0, role: 'button' }, svg), f = COLORS[b.c].f;
-    el('path', { class: 'hull', d: hull(b.s), fill: f, stroke: f, 'stroke-width': .24, 'stroke-linejoin': 'round' }, g);
-    el('path', { d: hull(b.s), fill: f, stroke: f, 'stroke-width': .14, 'stroke-linejoin': 'round' }, g);
+    const g = el('g', { class: 'raft', tabindex: 0, role: 'button', style: `--c:${COLORS[b.c].f}` }, svg), d = hull(b.s);
+    for (const [k, y] of [['shade', .1], ['side', .04], ['rim', -.05], ['top', -.035], ['gloss', -.035]])
+      el('path', { class: 'hull ' + k, d, transform: `translate(0 ${y})` }, g);
+    b.s.forEach(([x, y], j) => { // Blütennoppe auf jedem Feld, das große Zeichen kommt in refresh()
+      if (j !== b.s.length >> 1) blossom(g, b.c, x + .5, y + .45, .3, 'fill:color-mix(in srgb,var(--c) 72%,#fff)');
+    });
     el('g', { class: 'mark' }, g);
     g.addEventListener('pointerdown', e => grab(e, i));
     g.addEventListener('keydown', e => key(e, i));
     return g;
   });
+  els.forEach((e, i) => { if (pos[i] < 0) e.remove(); });
   refresh();
 }
 
 function refresh() {
   const gone = goneCount(pos);
   for (const g of L.gates) {
-    while (g.el.children.length > 1) g.el.lastChild.remove();
+    while (g.el.lastChild !== g.box) g.el.lastChild.remove();
     const left = (g.lock || 0) - gone, [x, y] = g.mid, v = g.side % 2;
-    g.el.firstChild.setAttribute('opacity', left > 0 ? .45 : 1);
+    g.box.setAttribute('opacity', left > 0 ? .45 : 1);
     if (left > 0) {
       blossom(g.el, g.c, x - (v ? 0 : .3), y - (v ? .3 : 0), .27);
       el('text', { x: x + (v ? 0 : .3), y: y + (v ? .3 : 0), fill: 'var(--ink)' }, g.el).textContent = left;
@@ -190,7 +220,7 @@ function refresh() {
     if (left > 0) {
       el('circle', { cx: x + .5, cy: y + .5, r: .3, fill: '#fff3d6', stroke: '#26403d', 'stroke-width': .05, 'stroke-dasharray': '.12 .07' }, m);
       el('text', { x: x + .5, y: y + .5, fill: '#26403d' }, m).textContent = left;
-    } else blossom(m, b.c, x + .5, y + .5, .36);
+    } else blossom(m, b.c, x + .5, y + .45, .38);
     els[i].classList.toggle('locked', left > 0);
     els[i].setAttribute('aria-label', `${COLORS[b.c].n}-Floß, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, vor Anker, noch ${left}` : ''));
   });
@@ -264,9 +294,8 @@ function useJoker(i) {
       if (r !== run || pos[i] < 0) return;
       pay('paint');
       b.c = g.c;
-      for (const h of els[i].querySelectorAll(':scope > path')) { h.setAttribute('fill', COLORS[b.c].f); h.setAttribute('stroke', COLORS[b.c].f); }
       $('info').textContent = `Das Floß gehört jetzt zu ${COLORS[b.c].n}.`;
-      refresh();
+      draw(); // Farbe und Blütenform ändern sich
     };
     return x;
   }));
