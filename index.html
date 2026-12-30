@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Stillwasser</title>
+<title>Blocky</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stillwasser">
+<meta name="apple-mobile-web-app-title" content="Blocky">
 <meta name="robots" content="noindex">
 <meta name="description" content="Ein ruhiges Schiebepuzzle. Ohne Werbung, ohne Zeitlimit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%235f9c96'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%23fff3d6'/%3E%3C/svg%3E">
@@ -36,6 +36,8 @@ footer button{padding:0 6px}
 .side{--k:color-mix(in srgb,var(--c) 58%,#10062a)}
 .rim{--k:color-mix(in srgb,var(--c) 45%,#fff)}
 .top{--k:var(--c);stroke-width:.17}
+.dip{fill:color-mix(in srgb,var(--c) 66%,#10062a)}
+.dome{fill:color-mix(in srgb,var(--c) 90%,#fff)}
 .gloss{fill:url(#gloss);stroke:none}
 .raft:focus-visible .side{--k:var(--ink)}
 .raft .shade{transition:translate .12s,opacity .12s}
@@ -81,42 +83,41 @@ svg.aim .raft{cursor:crosshair}
 </style>
 </head>
 <body>
-<header><h1>Stillwasser</h1><button id="pick"></button></header>
+<header><h1>Blocky</h1><button id="pick"></button></header>
 <fieldset class="tiers" id="tiers" aria-label="Schwierigkeit">
 <label><input type="radio" name="tier" value="0">Leicht</label><label><input type="radio" name="tier" value="1">Mittel</label><label><input type="radio" name="tier" value="2">Schwer</label><label><input type="radio" name="tier" value="3">Ultra</label>
 </fieldset>
 <p id="info" role="status"></p>
-<svg id="board" role="group" aria-label="Teich"></svg>
+<svg id="board" role="group" aria-label="Spielfeld"></svg>
 <div class="jokers"><span id="points"></span><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
 <footer><button id="reset">Neustart</button><button id="hint">Tipp</button><button class="main" id="skip">Weiter</button></footer>
 
-<dialog id="list" aria-labelledby="lt"><h2 id="lt">Teiche</h2><div id="grid"></div><form method="dialog"><button>Schließen</button></form></dialog>
+<dialog id="list" aria-labelledby="lt"><h2 id="lt">Level</h2><div id="grid"></div><form method="dialog"><button>Schließen</button></form></dialog>
 <dialog id="colors" aria-labelledby="ct"><h2 id="ct">Neue Farbe</h2><div id="paints"></div><form method="dialog"><button>Abbrechen</button></form></dialog>
-<dialog id="won" aria-labelledby="wt"><h2 id="wt">Der Teich ist still.</h2><p id="wonText"></p>
- <div class="row"><button class="main" id="next">Nächster Teich</button><button id="again">Nochmal</button></div></dialog>
+<dialog id="won" aria-labelledby="wt"><h2 id="wt">Geschafft!</h2><p id="wonText"></p>
+ <div class="row"><button class="main" id="next">Nächstes Level</button><button id="again">Nochmal</button></div></dialog>
 
 <script src="logic.js"></script>
 <script src="levels.js"></script>
 <script>
 const $ = id => document.getElementById(id), svg = $('board');
-// Jede Farbe hat eine eigene Blütenblattzahl, damit das Spiel auch ohne Farbsehen funktioniert.
 const COLORS = [
-  { n: 'Mohn', f: '#ee2a1f', k: 3 }, { n: 'Raps', f: '#ffc400', k: 4 }, { n: 'Iris', f: '#1769f0', k: 5 },
-  { n: 'Malve', f: '#e63aa6', k: 6 }, { n: 'Farn', f: '#17a83c', k: 8 }, { n: 'Kürbis', f: '#ff7a0a', k: 2 }];
+  { n: 'Rot', f: '#ee2a1f' }, { n: 'Gelb', f: '#ffc400' }, { n: 'Blau', f: '#1769f0' },
+  { n: 'Pink', f: '#e63aa6' }, { n: 'Grün', f: '#17a83c' }, { n: 'Orange', f: '#ff7a0a' }];
 const SIDES = ['oben', 'rechts', 'unten', 'links'];
 
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem('stillwasser')) || {}; } catch {}
+try { saved = JSON.parse(localStorage.getItem('blocky')) || {}; } catch {}
 const done = new Set(saved.done || []);
 // at = zuletzt gespielter Teich je Stufe
 let tier = LEVELS[saved.tier] ? saved.tier : 0;
 const at = LEVELS.map((t, i) => t[saved.at?.[i]] ? saved.at[i] : 0);
 const id = n => tier + '-' + n;
-const save = () => { try { localStorage.setItem('stillwasser', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
+const save = () => { try { localStorage.setItem('blocky', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
 
 // Punkte: volle Belohnung je Stufe beim ersten Lösen, danach ein kleiner Trostpreis
 const REWARD = [10, 20, 35, 60], REPEAT = 5;
-const JOKER = { sink: { n: 'Strudel', cost: 40 }, paint: { n: 'Farbtopf', cost: 25 } };
+const JOKER = { sink: { n: 'Knaller', cost: 40 }, paint: { n: 'Farbtopf', cost: 25 } };
 let points = Number.isFinite(saved.points) ? saved.points : 50, armed = null;
 
 let L, pos, moves, els, run = 0, busy = false, drag = null;
@@ -127,17 +128,6 @@ const el = (tag, attrs, parent) => {
   if (parent) parent.append(e);
   return e;
 };
-// Erhabene Blüte: dunkle Kopie leicht versetzt darunter, helle obenauf
-function blossom(parent, c, x, y, r, top = 'fill:#fffaf0') {
-  petals(parent, c, x, y + r * .16, r, 'fill:color-mix(in srgb,var(--c) 55%,#10062a)');
-  petals(parent, c, x, y, r, top);
-}
-function petals(parent, c, x, y, r, style) {
-  const g = el('g', { transform: `translate(${x} ${y})`, 'pointer-events': 'none', style }, parent), k = COLORS[c].k;
-  for (let i = 0; i < k; i++)
-    el('ellipse', { cy: -r * .58, rx: r * (k > 5 ? .2 : .29), ry: r * .42, transform: `rotate(${i * 360 / k})` }, g);
-  el('circle', { r: r * .24 }, g);
-}
 // Umriss eines Floßes: Zellen + Brücken zwischen Nachbarn; die runde Kontur glättet die Ecken
 function hull(s) {
   const has = (x, y) => s.some(c => c[0] === x && c[1] === y), a = .17;
@@ -148,18 +138,69 @@ function hull(s) {
   }).join('');
 }
 
+// ---- Sperren: gleiche Regel (Zahl = so viele Klötze müssen noch hinaus), drei Gesichter ----
+function number(parent, x, y, n, size, fill = '#26403d') {
+  const t = el('text', { x, y, fill, style: `font-size:${size}px` }, parent);
+  t.textContent = n;
+}
+function ropes(m, s, [mx, my], n) {
+  let d = '';
+  for (const [x, y] of s) for (const [a, b] of [[1, 0], [0, 1]])
+    if (s.some(c => c[0] === x + a && c[1] === y + b)) d += `M${x + .5} ${y + .45}l${a} ${b}`;
+  d = d || 'M.08 .45h.84M.5 .04v.8';
+  for (const [stroke, w, dash, dy] of [['#3a2208', .2, '', .04], ['#c99a55', .16, '', 0], ['#8a5f26', .16, '.05 .08', 0]])
+    el('path', { d, fill: 'none', stroke, 'stroke-width': w, 'stroke-dasharray': dash, transform: `translate(0 ${dy})` }, m);
+  const free = s.find(c => c[0] !== mx || c[1] !== my);
+  if (free) for (const [stroke, w, dy] of [['#0f1c2b', .14, .03], ['#dfe8ee', .08, 0]]) // Anker
+    el('path', { d: 'M0-.13V.27M-.13-.05H.13M-.25 .08Q-.22 .27 0 .27Q.22 .27 .25 .08M.06-.2A.06 .06 0 1 1-.06-.2A.06 .06 0 1 1 .06-.2', fill: 'none', stroke, 'stroke-width': w,
+      'stroke-linecap': 'round', transform: `translate(${free[0] + .5} ${free[1] + .43 + dy})` }, m);
+  el('circle', { cx: mx + .5, cy: my + .48, r: .33, fill: '#3a2208' }, m);
+  el('circle', { cx: mx + .5, cy: my + .44, r: .29, fill: '#fff3d6', stroke: '#c99a55', 'stroke-width': .08 }, m);
+  number(m, mx + .5, my + .45, n, .38);
+}
+function lilies(m, s, [mx, my], n) {
+  for (const [x, y] of s) {
+    const g = el('g', { transform: `translate(${x + .5} ${y + .45}) rotate(${(x * 77 + y * 131) % 360})` }, m);
+    const pad = 'M0 0L.39 -.13A.41 .41 0 1 1 .3 -.28Z';
+    el('path', { d: pad, fill: '#0b3d22', transform: 'translate(.02 .04)' }, g);
+    el('path', { d: pad, fill: '#3f9a4b', stroke: '#8fd483', 'stroke-width': .03 }, g);
+    el('path', { d: 'M0 0L-.3 .1M0 0L-.1 .31M0 0L.2 .27M0 0L-.24 -.2M0 0L.02 -.33', stroke: '#2a7437', 'stroke-width': .025, fill: 'none' }, g);
+  }
+  const g = el('g', { transform: `translate(${mx + .5} ${my + .45})` }, m);
+  for (const [k, rx, fill] of [[8, .11, '#f7a8cf'], [8, .09, '#ffe3f0']]) for (let i = 0; i < k; i++)
+    el('ellipse', { cy: -.25, rx, ry: .17, fill, transform: `rotate(${i * 45 + (rx < .1 ? 22 : 0)})` }, g);
+  el('circle', { r: .22, fill: '#ffe07a', stroke: '#e0a818', 'stroke-width': .03 }, g);
+  number(g, 0, .01, n, .34);
+}
+function sluice(parent, g, n) {
+  const [x, y] = g.mid, v = g.side % 2, len = g.len - .16;
+  const w = el('g', { transform: `translate(${x} ${y}) rotate(${v ? 90 : 0})` }, parent);
+  const planks = Math.round(len / .3), pw = len / planks;
+  for (let i = 0; i < planks; i++) {
+    el('rect', { x: -len / 2 + i * pw, y: -.21, width: pw - .02, height: .42, rx: .04, fill: i % 2 ? '#9a6431' : '#ab7440', stroke: '#5a3614', 'stroke-width': .02 }, w);
+    el('circle', { cx: -len / 2 + (i + .5) * pw, cy: -.13, r: .025, fill: '#3d2410' }, w);
+  }
+  el('rect', { x: -len / 2, y: .06, width: len, height: .08, fill: '#4b5660', stroke: '#2b333a', 'stroke-width': .015 }, w);
+  const l = el('g', { transform: `translate(${x} ${y})` }, parent); // Schloss bleibt immer aufrecht
+  el('path', { d: 'M-.13 -.04V-.14A.13 .13 0 0 1 .13 -.14V-.04', fill: 'none', stroke: '#2b333a', 'stroke-width': .11 }, l);
+  el('path', { d: 'M-.13 -.04V-.14A.13 .13 0 0 1 .13 -.14V-.04', fill: 'none', stroke: '#c8d2d9', 'stroke-width': .06 }, l);
+  el('rect', { x: -.23, y: -.07, width: .46, height: .37, rx: .07, fill: '#8a5a00' }, l);
+  el('rect', { x: -.23, y: -.1, width: .46, height: .37, rx: .07, fill: '#ffc93a', stroke: '#fff0b0', 'stroke-width': .02 }, l);
+  number(l, 0, .09, n, .32, '#4a2e00');
+}
+
 function load(n) {
   run++; busy = false; drag = null; at[tier] = n; save();
   const all = LEVELS[tier];
   arm(null);
   L = structuredClone(all[n]); pos = L.blocks.map(b => b.p); moves = 0;
-  $('pick').textContent = `Teich ${n + 1} von ${all.length}`;
+  $('pick').textContent = `Level ${n + 1} von ${all.length}`;
   const first = f => all.findIndex(f) === n;
   $('info').textContent =
-    n === 0 && !tier ? 'Schiebe jedes Floß in die Bucht mit derselben Blüte und zieh es hinaus.' :
-    first(l => l.walls.length) ? 'Felsen liegen fest im Wasser. Schiebe darum herum.' :
-    first(l => l.gates.some(g => g.lock)) ? 'Eine Bucht mit Zahl öffnet sich, sobald so viele Flöße fort sind.' :
-    first(l => l.blocks.some(b => b.lock)) ? 'Ein Floß mit Zahl liegt vor Anker, bis so viele Flöße fort sind.' : '';
+    n === 0 && !tier ? 'Schiebe jeden Klotz durch das Tor mit derselben Farbe und zieh ihn hinaus. Ist der Weg frei, reicht Antippen.' :
+    first(l => l.walls.length) ? 'Felsen lassen sich nicht bewegen. Schiebe darum herum.' :
+    first(l => l.gates.some(g => g.lock)) ? 'Das Holztor öffnet sich, sobald so viele Klötze fort sind, wie auf dem Schloss steht.' :
+    first(l => l.blocks.some(b => b.lock)) ? 'Anker und Seerosen halten Klötze fest, bis so viele andere fort sind, wie die Zahl zeigt.' : '';
   draw();
 }
 
@@ -172,6 +213,7 @@ function draw() {
     for (const [offset, c, o] of stops) el('stop', { offset, 'stop-color': c, 'stop-opacity': o }, g);
   };
   grad('gloss', [0, '#fff', .42], [.45, '#fff', .04], [1, '#10062a', .16]);
+  grad('shine', [0, '#fff', .7], [1, '#fff', .05]);
   grad('deep', [0, '#062a28', .38], [.12, '#062a28', .06], [1, '#fff', .1]);
   const bank = { x: -.6, width: L.w + 1.2, height: L.h + 1.2, rx: .5 };
   el('rect', { ...bank, y: -.48, fill: '#06201c', opacity: .35 }, svg);
@@ -198,9 +240,11 @@ function draw() {
     const g = el('g', { class: 'raft', tabindex: 0, role: 'button', style: `--c:${COLORS[b.c].f}` }, svg), d = hull(b.s);
     for (const [k, y] of [['shade', .1], ['side', .04], ['rim', -.05], ['top', -.035], ['gloss', -.035]])
       el('path', { class: 'hull ' + k, d, transform: `translate(0 ${y})` }, g);
-    b.s.forEach(([x, y], j) => { // Blütennoppe auf jedem Feld, das große Zeichen kommt in refresh()
-      if (j !== b.s.length >> 1) blossom(g, b.c, x + .5, y + .45, .3, 'fill:color-mix(in srgb,var(--c) 72%,#fff)');
-    });
+    for (const [x, y] of b.s) { // gewölbtes Feld: Schattenkante, Fläche, Glanzlicht
+      el('rect', { class: 'dip', x: x + .11, y: y + .1, width: .78, height: .77, rx: .16 }, g);
+      el('rect', { class: 'dome', x: x + .12, y: y + .08, width: .76, height: .74, rx: .15 }, g);
+      el('rect', { fill: 'url(#shine)', x: x + .17, y: y + .11, width: .66, height: .22, rx: .11 }, g);
+    }
     el('g', { class: 'mark' }, g);
     g.addEventListener('pointerdown', e => grab(e, i));
     g.addEventListener('keydown', e => key(e, i));
@@ -214,24 +258,17 @@ function refresh() {
   const gone = goneCount(pos);
   for (const g of L.gates) {
     while (g.el.lastChild !== g.box) g.el.lastChild.remove();
-    const left = (g.lock || 0) - gone, [x, y] = g.mid, v = g.side % 2;
-    g.box.setAttribute('opacity', left > 0 ? .45 : 1);
-    if (left > 0) {
-      blossom(g.el, g.c, x - (v ? 0 : .3), y - (v ? .3 : 0), .27);
-      el('text', { x: x + (v ? 0 : .3), y: y + (v ? .3 : 0), fill: 'var(--ink)' }, g.el).textContent = left;
-    } else blossom(g.el, g.c, x, y, .28);
+    const left = (g.lock || 0) - gone;
+    if (left > 0) sluice(g.el, g, left);
   }
   L.blocks.forEach((b, i) => {
     if (pos[i] < 0) return;
     place(i);
-    const left = (b.lock || 0) - gone, m = els[i].querySelector('.mark'), [x, y] = b.s[b.s.length >> 1];
+    const left = (b.lock || 0) - gone, m = els[i].querySelector('.mark');
     m.replaceChildren();
-    if (left > 0) {
-      el('circle', { cx: x + .5, cy: y + .5, r: .3, fill: '#fff3d6', stroke: '#26403d', 'stroke-width': .05, 'stroke-dasharray': '.12 .07' }, m);
-      el('text', { x: x + .5, y: y + .5, fill: '#26403d' }, m).textContent = left;
-    } else blossom(m, b.c, x + .5, y + .45, .38);
+    if (left > 0) (i % 2 ? lilies : ropes)(m, b.s, b.s[b.s.length >> 1], left);
     els[i].classList.toggle('locked', left > 0);
-    els[i].setAttribute('aria-label', `${COLORS[b.c].n}-Floß, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, vor Anker, noch ${left}` : ''));
+    els[i].setAttribute('aria-label', `${COLORS[b.c].n}, Klotz, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, gesperrt, noch ${left}` : ''));
   });
 }
 const place = (i, fx = 0, fy = 0) => els[i].style.transform = `translate(${pos[i] % L.w + fx}px,${(pos[i] / L.w | 0) + fy}px)`;
@@ -263,7 +300,7 @@ function away(i) {
   if (pos.some(q => q >= 0)) return;
   const gain = done.has(id(at[tier])) ? REPEAT : REWARD[tier];
   done.add(id(at[tier])); points += gain; save(); arm(null);
-  $('wonText').textContent = `Geschafft in ${moves} Zügen. Du bekommst ${gain} Punkte und hast jetzt ${points}.`;
+  $('wonText').textContent = `Du hast ${moves} Züge gebraucht. Du bekommst ${gain} Punkte und hast jetzt ${points}.`;
   const r = run;
   setTimeout(() => { if (r === run) $('won').showModal(); }, 600);
 }
@@ -282,7 +319,7 @@ function arm(k) {
 for (const j in JOKER) $(j).onclick = () => {
   if (busy || pos.every(p => p < 0)) return;
   arm(armed === j ? null : j);
-  $('info').textContent = !armed ? '' : j === 'sink' ? 'Tippe auf das Floß, das der Strudel versenken soll.' : 'Tippe auf das Floß, das du umfärben willst.';
+  $('info').textContent = !armed ? '' : j === 'sink' ? 'Tippe auf den Klotz, den du wegknallen willst.' : 'Tippe auf den Klotz, den du umfärben willst.';
 };
 function pay(j) { points -= JOKER[j].cost; save(); arm(null); }
 function useJoker(i) {
@@ -292,13 +329,13 @@ function useJoker(i) {
     e.classList.add('sink'); e.removeAttribute('tabindex');
     e.style.transform += ' rotate(270deg) scale(0)';
     setTimeout(() => e.remove(), 550);
-    $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß versenkt.`;
+    $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz weggeknallt.`;
     return away(i);
   }
-  // Nur Farben anbieten, durch deren Bucht das Floß passt
+  // Nur Farben anbieten, durch deren Tor das Floß passt
   const b = L.blocks[i], r = run, size = k => Math.max(...b.s.map(c => c[k])) + 1;
   const fit = L.gates.filter(g => g.c !== b.c && g.len >= size(g.side % 2));
-  if (!fit.length) { $('info').textContent = 'Dieses Floß passt durch keine andere Bucht. Wähle ein anderes.'; return; }
+  if (!fit.length) { $('info').textContent = 'Dieser Klotz passt durch kein anderes Tor. Wähle einen anderen.'; return; }
   $('paints').replaceChildren(...fit.map(g => {
     const x = document.createElement('button');
     x.textContent = COLORS[g.c].n; x.style.background = COLORS[g.c].f;
@@ -307,8 +344,9 @@ function useJoker(i) {
       if (r !== run || pos[i] < 0) return;
       pay('paint');
       b.c = g.c;
-      $('info').textContent = `Das Floß gehört jetzt zu ${COLORS[b.c].n}.`;
-      draw(); // Farbe und Blütenform ändern sich
+      $('info').textContent = `Der Klotz ist jetzt ${COLORS[b.c].n}.`;
+      els[i].style.setProperty('--c', COLORS[b.c].f);
+      refresh();
     };
     return x;
   }));
@@ -320,9 +358,9 @@ function point(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(sv
 function grab(e, i) {
   if (busy || drag || e.button || pos[i] < 0) return;
   if (armed) { e.preventDefault(); return useJoker(i); }
-  if (!movable(L, pos, i)) { $('info').textContent = `Dieses Floß liegt noch vor Anker. Bring erst ${L.blocks[i].lock - goneCount(pos)} weitere hinaus.`; return; }
+  if (!movable(L, pos, i)) { $('info').textContent = `Dieser Klotz hängt noch fest. Bring erst ${L.blocks[i].lock - goneCount(pos)} weitere hinaus.`; return; }
   const p = point(e);
-  drag = { i, id: e.pointerId, from: pos[i], ox: p.x - pos[i] % L.w, oy: p.y - (pos[i] / L.w | 0) };
+  drag = { i, sx: p.x, sy: p.y, tap: true, id: e.pointerId, from: pos[i], ox: p.x - pos[i] % L.w, oy: p.y - (pos[i] / L.w | 0) };
   els[i].classList.remove('glide');
   els[i].classList.add('held');
   svg.setPointerCapture(e.pointerId);
@@ -330,6 +368,7 @@ function grab(e, i) {
 svg.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const { i } = drag, p = point(e);
+  if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > .2) drag.tap = false;
   const off = () => [p.x - drag.ox - pos[i] % L.w, p.y - drag.oy - (pos[i] / L.w | 0)];
   const dirs = ([x, y]) => { // Richtungen zum Zeiger, stärkere Achse zuerst
     const h = [x > 0 ? 1 : 3, Math.abs(x)], v = [y > 0 ? 2 : 0, Math.abs(y)];
@@ -348,7 +387,7 @@ svg.addEventListener('pointermove', e => {
 });
 const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const { i, from } = drag;
+  const { i, from, tap } = drag;
   drag = null;
   els[i].classList.remove('held');
   els[i].classList.add('glide');
@@ -356,11 +395,35 @@ const drop = e => {
   if (side >= 0 && pos[i] !== from) return leave(i, side); // schadet nie: ein Floß weniger schafft nur Platz
   if (pos[i] !== from) moves++;
   refresh();
+  if (tap && e.type === 'pointerup') autoLeave(i);
 };
 svg.addEventListener('pointerup', drop);
 svg.addEventListener('pointercancel', drop);
 
+// Klotz Feld für Feld nach `to` fahren; false, wenn inzwischen ein anderes Level läuft
+async function glide(i, to) {
+  const back = reach(L, pos, i), way = [], r = run;
+  for (let p = to; p !== pos[i]; p = back.get(p)) way.unshift(p);
+  busy = true;
+  els[i].classList.add('glide');
+  for (const p of way) {
+    pos[i] = p; place(i);
+    await new Promise(f => setTimeout(f, 110));
+    if (r !== run) return false;
+  }
+  busy = false;
+  return true;
+}
+
+// Antippen: Ist der Weg zum Tor frei, fährt der Klotz von allein hinaus
+async function autoLeave(i) {
+  const to = [...reach(L, pos, i).keys()].find(p => exitSide(L, pos, i, p) >= 0);
+  if (to === undefined) { $('info').textContent = 'Der Weg zum Tor ist noch nicht frei.'; return; }
+  if (await glide(i, to)) leave(i, exitSide(L, pos, i, to));
+}
+
 function key(e, i) {
+  if (!armed && !busy && !drag && pos[i] >= 0 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (movable(L, pos, i)) autoLeave(i); return; }
   if (armed && !busy && !drag && pos[i] >= 0 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return useJoker(i); }
   const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);
   if (d < 0 || busy || drag || pos[i] < 0) return;
@@ -375,18 +438,10 @@ $('hint').onclick = async () => {
   // ponytail: Suche läuft im Hauptthread, gedeckelt; in einen Worker, falls sie auf Handys spürbar hakt
   const plan = solveNext(L, pos, 6000);
   if (!plan) { $('info').textContent = 'Von hier finde ich keinen kurzen Weg. „Neustart“ hilft weiter.'; return; }
-  const [i, to] = plan[0], back = reach(L, pos, i), way = [], r = run;
-  for (let p = to; p !== pos[i]; p = back.get(p)) way.unshift(p);
-  busy = true;
-  els[i].classList.add('glide');
-  for (const p of way) {
-    pos[i] = p; place(i);
-    await new Promise(f => setTimeout(f, 110));
-    if (r !== run) return;
-  }
-  busy = false;
-  $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß bewegt.`;
-  if (plan.length === 1) { const s = exitSide(L, pos, i, to); $('info').textContent = `${COLORS[L.blocks[i].c].n}-Floß nach ${SIDES[s]} hinaus.`; leave(i, s); }
+  const [i, to] = plan[0];
+  if (!await glide(i, to)) return;
+  $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz bewegt.`;
+  if (plan.length === 1) { const s = exitSide(L, pos, i, to); $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz nach ${SIDES[s]} hinaus.`; leave(i, s); }
   else { moves++; refresh(); }
 };
 const next = () => load((at[tier] + 1) % LEVELS[tier].length);
@@ -399,12 +454,13 @@ $('pick').onclick = () => {
   $('grid').replaceChildren(...LEVELS[tier].map((_, n) => {
     const b = document.createElement('button');
     b.textContent = n + 1;
-    if (done.has(id(n))) { b.className = 'done'; b.setAttribute('aria-label', `Teich ${n + 1}, gelöst`); }
+    if (done.has(id(n))) { b.className = 'done'; b.setAttribute('aria-label', `Level ${n + 1}, gelöst`); }
     if (n === at[tier]) b.setAttribute('aria-current', 'true');
     b.onclick = () => { $('list').close(); load(n); };
     return b;
   }));
   $('list').showModal();
+  $('grid').children[at[tier]].scrollIntoView({ block: 'center' });
 };
 $('tiers').querySelectorAll('input')[tier].checked = true;
 load(at[tier]);
