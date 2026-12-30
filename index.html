@@ -19,7 +19,7 @@ body{background:var(--page);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui
 header,footer{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}
 h1{font-size:1.5rem} h2{font-size:1.6rem}
-#info{min-height:3em;margin:0;max-width:520px;width:100%;color:var(--soft);text-wrap:balance;text-align:center}
+#info{margin:0;min-height:2.4em;font-size:.88em;line-height:1.2;color:var(--soft)}
 #board{flex:1;min-height:0;width:100%;max-width:640px;touch-action:none;user-select:none;-webkit-user-select:none}
 button,label{touch-action:manipulation}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
@@ -59,8 +59,18 @@ dialog::backdrop{background:#0f1d1a99}
 .tiers input{position:absolute;opacity:0}
 .tiers label:has(:checked){background:var(--water);font-weight:600}
 .tiers label:has(:focus-visible){outline:3px solid #d9822b;outline-offset:-3px}
-.jokers{width:100%;max-width:520px;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
-#points{font-variant-numeric:tabular-nums;font-weight:600;padding-right:8px}
+.jokers{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+#purse{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.25em;font-variant-numeric:tabular-nums}
+.coin{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;vertical-align:-.18em;flex:none;
+ background:radial-gradient(circle at 50% 50%,#ffd84d 0 42%,#e8a400 44% 52%,#ffcb2e 54%);box-shadow:inset 0 .08em 0 #fff6c4,0 .09em 0 #a86f00}
+.fly{position:fixed;left:0;top:0;pointer-events:none;z-index:5}
+.bit{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 3px 0 #ffffff80,0 2px 0 #0003}
+#text{flex:1;min-width:0}
+#level{font-weight:600}
+#menuBtn{padding:0;width:52px;font-size:1.5em;line-height:1}
+#menu .tiers{margin:16px 0}
+.raft .body{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:translateY(-.8px) scale(.3);opacity:0}}
 .jokers button{padding:0 8px}
 button[aria-pressed=true]{background:#fff3d6;color:#26403d;border-color:#d9822b}
 button:disabled{opacity:.5;cursor:default}
@@ -69,29 +79,34 @@ svg.aim .raft{cursor:crosshair}
 #paints{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 #paints button{color:#fff;text-shadow:0 1px 2px #0009}
 .row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-@media (orientation:landscape) and (min-width:640px){
- body{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34vw);grid-template-rows:auto auto 1fr auto auto;column-gap:24px;row-gap:14px;
-  padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
- body>*{grid-column:2;min-width:0}
- #board{grid-column:1;grid-row:1/-1;width:100%;height:100%;max-width:none}
- #info{align-self:center;font-size:1.2em}
- .jokers{grid-template-columns:1fr 1fr}
- #points{grid-column:1/-1}
+#bar{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px}
+@media (orientation:landscape) and (min-width:640px){ /* alles in einer Leiste unten, das Feld bekommt den Rest */
+ body{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:4px}
+ #board{max-width:none}
+ #bar{max-width:none;flex-direction:row;align-items:center}
+ header{flex:1;width:auto;max-width:none;min-width:0}
+ .jokers,footer{width:auto;display:flex}
+ #bar button{white-space:nowrap;padding:0 12px}
+ #bar #skip{padding:0 20px}
 }
-@media (orientation:landscape) and (min-width:900px) and (min-height:600px){body{font-size:19px} button,.tiers label{min-height:58px}}
-@media (prefers-reduced-motion:reduce){.raft.glide,.raft.leave{transition-duration:.01s}.ripple{display:none}}
+@media (orientation:landscape) and (min-width:640px) and (max-width:959px){#bar button{padding:0 7px;font-size:14px}#bar{gap:5px}.jokers,footer{gap:5px}}
+@media (orientation:landscape) and (min-width:960px) and (min-height:600px){#bar button{min-height:52px}}
+@media (prefers-reduced-motion:reduce){.raft.glide,.raft.leave{transition-duration:.01s}.ripple{display:none}.raft .body{animation:none}}
 </style>
 </head>
 <body>
-<header><h1>Blocky</h1><button id="pick"></button></header>
+<svg id="board" role="group" aria-label="Spielfeld"></svg>
+<div id="bar">
+<header><button id="menuBtn" aria-label="Menü">☰</button><div id="text"><span id="level"></span><p id="info" role="status"></p></div><span id="purse"><span class="coin"></span><span id="points" aria-label="Münzen"></span></span></header>
+<div class="jokers"><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
+<footer><button id="reset">Neustart</button><button id="hint">Tipp</button><button class="main" id="skip">Weiter</button></footer>
+</div>
+
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Blocky</h2>
 <fieldset class="tiers" id="tiers" aria-label="Schwierigkeit">
 <label><input type="radio" name="tier" value="0">Leicht</label><label><input type="radio" name="tier" value="1">Mittel</label><label><input type="radio" name="tier" value="2">Schwer</label><label><input type="radio" name="tier" value="3">Ultra</label>
 </fieldset>
-<p id="info" role="status"></p>
-<svg id="board" role="group" aria-label="Spielfeld"></svg>
-<div class="jokers"><span id="points"></span><button id="sink" aria-pressed="false"></button><button id="paint" aria-pressed="false"></button></div>
-<footer><button id="reset">Neustart</button><button id="hint">Tipp</button><button class="main" id="skip">Weiter</button></footer>
-
+<div class="row"><button id="pick">Level auswählen</button><form method="dialog"><button class="main">Weiterspielen</button></form></div></dialog>
 <dialog id="list" aria-labelledby="lt"><h2 id="lt">Level</h2><div id="grid"></div><form method="dialog"><button>Schließen</button></form></dialog>
 <dialog id="colors" aria-labelledby="ct"><h2 id="ct">Neue Farbe</h2><div id="paints"></div><form method="dialog"><button>Abbrechen</button></form></dialog>
 <dialog id="won" aria-labelledby="wt"><h2 id="wt">Geschafft!</h2><p id="wonText"></p>
@@ -104,21 +119,63 @@ const $ = id => document.getElementById(id), svg = $('board');
 const COLORS = [
   { n: 'Rot', f: '#ee2a1f' }, { n: 'Gelb', f: '#ffc400' }, { n: 'Blau', f: '#1769f0' },
   { n: 'Pink', f: '#e63aa6' }, { n: 'Grün', f: '#17a83c' }, { n: 'Orange', f: '#ff7a0a' }];
+const RAINBOW = { n: 'Regenbogen', f: '#8f7bd8' };
+const look = b => b.any ? RAINBOW : COLORS[b.c];
 const SIDES = ['oben', 'rechts', 'unten', 'links'];
 
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem('blocky')) || {}; } catch {}
+try { saved = JSON.parse(localStorage.getItem('blocky2')) || {}; } catch {}
 const done = new Set(saved.done || []);
 // at = zuletzt gespielter Teich je Stufe
 let tier = LEVELS[saved.tier] ? saved.tier : 0;
 const at = LEVELS.map((t, i) => t[saved.at?.[i]] ? saved.at[i] : 0);
 const id = n => tier + '-' + n;
-const save = () => { try { localStorage.setItem('blocky', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
+const save = () => { try { localStorage.setItem('blocky2', JSON.stringify({ tier, at, points, done: [...done] })); } catch {} };
 
-// Punkte: volle Belohnung je Stufe beim ersten Lösen, danach ein kleiner Trostpreis
-const REWARD = [10, 20, 35, 60], REPEAT = 5;
+// Münzen: 3 für einen Schatzklotz, dazu volle Belohnung je Stufe beim ersten Lösen, danach ein kleiner Trostpreis
+const REWARD = [2, 4, 7, 15], REPEAT = 1;
+const TIER = ['Leicht', 'Mittel', 'Schwer', 'Ultra'];
 const JOKER = { sink: { n: 'Knaller', cost: 40 }, paint: { n: 'Farbtopf', cost: 25 } };
-let points = Number.isFinite(saved.points) ? saved.points : 50, armed = null;
+let points = Number.isFinite(saved.points) ? saved.points : 25, armed = null;
+
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const middle = e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+let shown = points; // angezeigter Stand, läuft den fliegenden Münzen hinterher
+function show(n) { shown = n; $('points').textContent = n; }
+// Münzen springen aus (x,y) heraus und fliegen in den Geldbeutel; Klötzchen fallen als Konfetti
+function fly(cls, x, y, frames, opt) {
+  const e = document.createElement('span');
+  e.className = 'fly ' + cls;
+  document.body.append(e);
+  const at = f => ({ ...f, transform: `translate(${x + f.x - 11}px,${y + f.y - 11}px) scale(${f.s ?? 1}) rotate(${f.r || 0}deg)`, x: undefined, y: undefined, s: undefined, r: undefined });
+  const clean = f => { const o = at(f); for (const k of ['x', 'y', 's', 'r']) delete o[k]; return o; };
+  const a = e.animate(frames.map(clean), { fill: 'both', ...opt });
+  a.onfinish = () => { e.remove(); opt.then?.(); };
+  return e;
+}
+function earn(sum, x, y) {
+  points += sum; save();
+  if (calm) return arm(armed), show(points);
+  const n = Math.min(sum, 14), [tx, ty] = middle($('purse').firstChild), each = sum / n;
+  let got = 0;
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * 7, d = 30 + Math.random() * 60;
+    fly('coin', x, y, [{ x: 0, y: 0, s: .2 }, { x: Math.cos(a) * d, y: Math.sin(a) * d - 40, s: 1.5, offset: .35, easing: 'ease-in' }, { x: tx - x, y: ty - y, s: 1 }], {
+      duration: 750 + Math.random() * 150, delay: k * 55, easing: 'ease-out', then() {
+        show(Math.min(points, shown + Math.round(++got * each) - Math.round((got - 1) * each)));
+        if (got === n) { show(points); arm(armed); }
+        $('purse').animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], 160);
+      } });
+  }
+}
+function burst(x, y, colors, n, wide) {
+  if (calm) return;
+  for (let k = 0; k < n; k++) {
+    const dx = (Math.random() - .5) * wide, up = 40 + Math.random() * wide * .45;
+    fly('bit', x, y, [{ x: 0, y: 0 }, { x: dx * .7, y: -up, r: 200, offset: .4, easing: 'ease-in' }, { x: dx, y: wide * .7, r: 620, opacity: 0 }],
+      { duration: 1000 + Math.random() * 600, easing: 'ease-out' }).style.background = colors[k % colors.length];
+  }
+}
 
 let L, pos, moves, els, run = 0, busy = false, drag = null;
 
@@ -172,6 +229,20 @@ function lilies(m, s, [mx, my], n) {
   el('circle', { r: .22, fill: '#ffe07a', stroke: '#e0a818', 'stroke-width': .03 }, g);
   number(g, 0, .01, n, .34);
 }
+function extras(m, b) {
+  const [w, h] = size(b), [mx, my] = b.s[b.s.length >> 1];
+  if (b.axis !== undefined) { // Schiene in Fahrtrichtung
+    const v = b.axis, line = v ? mx : my, on = b.s.filter(c => c[v ? 0 : 1] === line).map(c => c[v]);
+    const a = Math.min(...on) + .2, z = Math.max(...on) + .8, g = el('g', { transform: v ? `translate(${mx + .5} 0) rotate(90)` : `translate(0 ${my + .45})` }, m);
+    const d = `M${a} 0H${z}M${a + .13} -.13L${a} 0L${a + .13} .13M${z - .13} -.13L${z} 0L${z - .13} .13`;
+    for (const [stroke, sw] of [['#1d2730', .17], ['#e9eff3', .09]]) el('path', { d, fill: 'none', stroke, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  }
+  if (b.gold) {
+    const g = el('g', { transform: `translate(${mx + .5} ${my + .45})` }, m);
+    for (const [r, fill, cy] of [[.29, '#8a5a00', .04], [.29, '#ffcb2e', 0], [.2, '#e8a400', 0], [.17, '#ffdf6b', 0]]) el('circle', { r, cy, fill }, g);
+    el('ellipse', { cx: -.09, cy: -.15, rx: .08, ry: .04, fill: '#fff', transform: 'rotate(-30)' }, g);
+  }
+}
 function sluice(parent, g, n) {
   const [x, y] = g.mid, v = g.side % 2, len = g.len - .16;
   const w = el('g', { transform: `translate(${x} ${y}) rotate(${v ? 90 : 0})` }, parent);
@@ -189,15 +260,25 @@ function sluice(parent, g, n) {
   number(l, 0, .09, n, .32, '#4a2e00');
 }
 
+// Level an der Diagonale spiegeln: aus hoch wird quer, die Lösung bleibt gleich
+const turn = L => ({ w: L.h, h: L.w, walls: L.walls.map(c => c % L.w * L.h + (c / L.w | 0)),
+  blocks: L.blocks.map(b => ({ ...b, s: b.s.map(([x, y]) => [y, x]), p: b.p % L.w * L.h + (b.p / L.w | 0), axis: b.axis === undefined ? undefined : 1 - b.axis })),
+  gates: L.gates.map(g => ({ ...g, side: 3 - g.side })) });
+
 function load(n) {
   run++; busy = false; drag = null; at[tier] = n; save();
   const all = LEVELS[tier];
   arm(null);
-  L = structuredClone(all[n]); pos = L.blocks.map(b => b.p); moves = 0;
-  $('pick').textContent = `Level ${n + 1} von ${all.length}`;
+  L = structuredClone(all[n]);
+  if (svg.clientWidth > svg.clientHeight) L = turn(L); // Querformat: Feld quer legen
+  pos = L.blocks.map(b => b.p); moves = 0;
+  $('level').textContent = `${TIER[tier]} · Level ${n + 1} von ${all.length}`;
   const first = f => all.findIndex(f) === n;
   $('info').textContent =
     n === 0 && !tier ? 'Schiebe jeden Klotz durch das Tor mit derselben Farbe und zieh ihn hinaus. Ist der Weg frei, reicht Antippen.' :
+    first(l => l.blocks.some(b => b.gold)) ? 'Schatzklotz: Bring ihn hinaus, das gibt extra Münzen.' :
+    first(l => l.blocks.some(b => b.any)) ? 'Der Regenbogenklotz passt durch jedes Tor.' :
+    first(l => l.blocks.some(b => b.axis !== undefined)) ? 'Klötze mit Pfeil fahren nur in Pfeilrichtung.' :
     first(l => l.walls.length) ? 'Felsen lassen sich nicht bewegen. Schiebe darum herum.' :
     first(l => l.gates.some(g => g.lock)) ? 'Das Holztor öffnet sich, sobald so viele Klötze fort sind, wie auf dem Schloss steht.' :
     first(l => l.blocks.some(b => b.lock)) ? 'Anker und Seerosen halten Klötze fest, bis so viele andere fort sind, wie die Zahl zeigt.' : '';
@@ -206,7 +287,7 @@ function load(n) {
 
 function draw() {
   svg.replaceChildren();
-  svg.setAttribute('viewBox', `-.8 -.8 ${L.w + 1.6} ${L.h + 1.6}`);
+  svg.setAttribute('viewBox', `-.64 -.64 ${L.w + 1.28} ${L.h + 1.4}`);
   const defs = el('defs', {}, svg);
   const grad = (id, ...stops) => { // senkrechter Verlauf: [Position, Farbe, Deckkraft]
     const g = el('linearGradient', { id, x2: 0, y2: 1 }, defs);
@@ -237,15 +318,18 @@ function draw() {
     g.mid = [x + w / 2, y + h / 2];
   });
   els = L.blocks.map((b, i) => {
-    const g = el('g', { class: 'raft', tabindex: 0, role: 'button', style: `--c:${COLORS[b.c].f}` }, svg), d = hull(b.s);
+    const g = el('g', { class: 'raft', tabindex: 0, role: 'button', style: `--c:${look(b).f}` }, svg), d = hull(b.s);
+    const body = el('g', { class: 'body', style: `animation-delay:${i * 40}ms` }, g);
     for (const [k, y] of [['shade', .1], ['side', .04], ['rim', -.05], ['top', -.035], ['gloss', -.035]])
-      el('path', { class: 'hull ' + k, d, transform: `translate(0 ${y})` }, g);
+      el('path', { class: 'hull ' + k, d, transform: `translate(0 ${y})` }, body);
     for (const [x, y] of b.s) { // gewölbtes Feld: Schattenkante, Fläche, Glanzlicht
-      el('rect', { class: 'dip', x: x + .11, y: y + .1, width: .78, height: .77, rx: .16 }, g);
-      el('rect', { class: 'dome', x: x + .12, y: y + .08, width: .76, height: .74, rx: .15 }, g);
-      el('rect', { fill: 'url(#shine)', x: x + .17, y: y + .11, width: .66, height: .22, rx: .11 }, g);
+      el('rect', { class: 'dip', x: x + .11, y: y + .1, width: .78, height: .77, rx: .16 }, body);
+      const t = el('rect', { class: 'dome', x: x + .12, y: y + .08, width: .76, height: .74, rx: .15 }, body);
+      if (b.any) t.style.fill = COLORS[(x + y * 2) % 5].f;
+      el('rect', { fill: 'url(#shine)', x: x + .17, y: y + .11, width: .66, height: .22, rx: .11 }, body);
     }
-    el('g', { class: 'mark' }, g);
+    extras(body, b);
+    el('g', { class: 'mark' }, body);
     g.addEventListener('pointerdown', e => grab(e, i));
     g.addEventListener('keydown', e => key(e, i));
     return g;
@@ -268,12 +352,13 @@ function refresh() {
     m.replaceChildren();
     if (left > 0) (i % 2 ? lilies : ropes)(m, b.s, b.s[b.s.length >> 1], left);
     els[i].classList.toggle('locked', left > 0);
-    els[i].setAttribute('aria-label', `${COLORS[b.c].n}, Klotz, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, gesperrt, noch ${left}` : ''));
+    els[i].setAttribute('aria-label', `${look(b).n}, Klotz${b.axis === undefined ? '' : b.axis ? ', nur senkrecht' : ', nur waagerecht'}${b.gold ? ', mit Schatz' : ''}, Spalte ${pos[i] % L.w + 1}, Reihe ${(pos[i] / L.w | 0) + 1}` + (left > 0 ? `, gesperrt, noch ${left}` : ''));
   });
 }
 const place = (i, fx = 0, fy = 0) => els[i].style.transform = `translate(${pos[i] % L.w + fx}px,${(pos[i] / L.w | 0) + fy}px)`;
 
 function step(i, d) {
+  if (L.blocks[i].axis === d % 2) return false; // Schienenklotz: Richtung quer zur Schiene
   const x = pos[i] % L.w + DIRS[d][0], y = (pos[i] / L.w | 0) + DIRS[d][1];
   if (!movable(L, pos, i) || !fits(L, occupied(L, pos, i), L.blocks[i], x, y)) return false;
   pos[i] = y * L.w + x;
@@ -291,6 +376,9 @@ function leave(i, side) {
   e.removeAttribute('tabindex');
   setTimeout(() => e.remove(), 500);
   moves++;
+  const b = L.blocks[i], gate = L.gates.find(g => g.side === side && (b.any || g.c === b.c));
+  gate.box.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], 500);
+  if (b.gold && !done.has(id(at[tier]))) earn(3, ...middle(gate.box));
   away(i);
 }
 
@@ -298,20 +386,20 @@ function away(i) {
   pos[i] = -1;
   refresh();
   if (pos.some(q => q >= 0)) return;
-  const gain = done.has(id(at[tier])) ? REPEAT : REWARD[tier];
-  done.add(id(at[tier])); points += gain; save(); arm(null);
-  $('wonText').textContent = `Du hast ${moves} Züge gebraucht. Du bekommst ${gain} Punkte und hast jetzt ${points}.`;
-  const r = run;
-  setTimeout(() => { if (r === run) $('won').showModal(); }, 600);
+  const gain = done.has(id(at[tier])) ? REPEAT : REWARD[tier], [x, y] = middle(svg), r = run;
+  done.add(id(at[tier])); arm(null);
+  $('wonText').innerHTML = `Du hast ${moves} Züge gebraucht und <span class="coin"></span> ${gain} Münzen gewonnen.`;
+  earn(gain, x, y);
+  burst(x, y, COLORS.map(c => c.f), 46, Math.min(innerWidth, 900) * .8);
+  setTimeout(() => { if (r === run) $('won').showModal(); }, calm ? 300 : 1700);
 }
 
 // ---- Joker ----
 function arm(k) {
   armed = k;
-  $('points').textContent = points + ' Punkte';
   svg.classList.toggle('aim', !!k);
   for (const j in JOKER) {
-    $(j).textContent = `${JOKER[j].n} (${JOKER[j].cost})`;
+    $(j).innerHTML = `${JOKER[j].n} <span class="coin"></span> ${JOKER[j].cost}`;
     $(j).disabled = points < JOKER[j].cost;
     $(j).setAttribute('aria-pressed', k === j);
   }
@@ -321,21 +409,24 @@ for (const j in JOKER) $(j).onclick = () => {
   arm(armed === j ? null : j);
   $('info').textContent = !armed ? '' : j === 'sink' ? 'Tippe auf den Klotz, den du wegknallen willst.' : 'Tippe auf den Klotz, den du umfärben willst.';
 };
-function pay(j) { points -= JOKER[j].cost; save(); arm(null); }
+function pay(j) { points -= JOKER[j].cost; save(); arm(null); show(points); }
 function useJoker(i) {
   if (armed === 'sink') {
     pay('sink');
-    const e = els[i];
+    const e = els[i], c = L.blocks[i].c;
+    burst(...middle(e), c < 0 ? COLORS.map(k => k.f) : [COLORS[c].f, '#fff'], 22, 320);
     e.classList.add('sink'); e.removeAttribute('tabindex');
     e.style.transform += ' rotate(270deg) scale(0)';
     setTimeout(() => e.remove(), 550);
-    $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz weggeknallt.`;
+    $('info').textContent = `${look(L.blocks[i]).n}: Klotz weggeknallt.`;
     return away(i);
   }
-  // Nur Farben anbieten, durch deren Tor das Floß passt
-  const b = L.blocks[i], r = run, size = k => Math.max(...b.s.map(c => c[k])) + 1;
-  const fit = L.gates.filter(g => g.c !== b.c && g.len >= size(g.side % 2));
-  if (!fit.length) { $('info').textContent = 'Dieser Klotz passt durch kein anderes Tor. Wähle einen anderen.'; return; }
+  if (L.blocks[i].any) { $('info').textContent = 'Der Regenbogenklotz passt schon durch jedes Tor.'; return; }
+  // Nur Farben anbieten, durch deren Tor der Klotz passt
+  const b = L.blocks[i], r = run;
+  const fit = L.gates.filter(g => g.c !== b.c && g.len >= size(b)[g.side % 2] && b.axis !== g.side % 2
+    && solveAll({ ...L, blocks: L.blocks.map((q, k) => k === i ? { ...q, c: g.c } : q) }, 4000, pos) > 0); // danach muss es lösbar bleiben
+  if (!fit.length) { $('info').textContent = 'Mit einer anderen Farbe ginge das Level nicht mehr auf. Wähle einen anderen Klotz.'; return; }
   $('paints').replaceChildren(...fit.map(g => {
     const x = document.createElement('button');
     x.textContent = COLORS[g.c].n; x.style.background = COLORS[g.c].f;
@@ -344,6 +435,7 @@ function useJoker(i) {
       if (r !== run || pos[i] < 0) return;
       pay('paint');
       b.c = g.c;
+      for (const q of [...L.blocks, ...L.gates]) if (q.lock) q.lock--; // Umfärben zählt wie ein Klotz, der draußen ist
       $('info').textContent = `Der Klotz ist jetzt ${COLORS[b.c].n}.`;
       els[i].style.setProperty('--c', COLORS[b.c].f);
       refresh();
@@ -436,21 +528,32 @@ function key(e, i) {
 $('hint').onclick = async () => {
   if (busy || drag || pos.every(p => p < 0)) return;
   // ponytail: Suche läuft im Hauptthread, gedeckelt; in einen Worker, falls sie auf Handys spürbar hakt
-  const plan = solveNext(L, pos, 6000);
+  let plan = solveNext(L, pos, 6000);
+  if (!plan) { // selten: Feld stark verschoben, dann gründlich suchen
+    const r = run;
+    busy = true;
+    $('info').textContent = 'Ich überlege kurz …';
+    await new Promise(f => setTimeout(f, 60));
+    if (r !== run) return;
+    busy = false;
+    plan = solveNext(L, pos, 150000);
+  }
   if (!plan) { $('info').textContent = 'Von hier finde ich keinen kurzen Weg. „Neustart“ hilft weiter.'; return; }
   const [i, to] = plan[0];
   if (!await glide(i, to)) return;
-  $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz bewegt.`;
-  if (plan.length === 1) { const s = exitSide(L, pos, i, to); $('info').textContent = `${COLORS[L.blocks[i].c].n}: Klotz nach ${SIDES[s]} hinaus.`; leave(i, s); }
+  $('info').textContent = `${look(L.blocks[i]).n}: Klotz bewegt.`;
+  if (plan.length === 1) { const s = exitSide(L, pos, i, to); $('info').textContent = `${look(L.blocks[i]).n}: Klotz nach ${SIDES[s]} hinaus.`; leave(i, s); }
   else { moves++; refresh(); }
 };
 const next = () => load((at[tier] + 1) % LEVELS[tier].length);
 $('skip').onclick = next;
-$('tiers').onchange = e => { tier = +e.target.value; load(at[tier]); };
+$('tiers').onchange = e => { tier = +e.target.value; $('menu').close(); load(at[tier]); };
 $('reset').onclick = () => load(at[tier]);
 $('again').onclick = () => { $('won').close(); load(at[tier]); };
 $('next').onclick = () => { $('won').close(); next(); };
+$('menuBtn').onclick = () => $('menu').showModal();
 $('pick').onclick = () => {
+  $('menu').close();
   $('grid').replaceChildren(...LEVELS[tier].map((_, n) => {
     const b = document.createElement('button');
     b.textContent = n + 1;
@@ -462,6 +565,7 @@ $('pick').onclick = () => {
   $('list').showModal();
   $('grid').children[at[tier]].scrollIntoView({ block: 'center' });
 };
+show(points);
 $('tiers').querySelectorAll('input')[tier].checked = true;
 load(at[tier]);
 </script>
